@@ -49,6 +49,13 @@ Top picks (Interesting Reads, 2 items)
   GitHub posts mid-week at 64-78 against a same-day vendor post at 100.
   **No filter blocks these items — they are eligible and simply outranked**,
   so the manual check is the whole defence.
+- **When those feeds are empty, the rule has nothing to offer — pick on merit
+  from what exists** (2026-11-29). GitHub Blog returned 0 items and CNCF only
+  a KubeCon recap, while a Real Python **AI-news roundup** led at 43.9. A
+  roundup is an aggregator's link list leading an aggregator: cut it on sight
+  in top picks, the same as a release-note or event item, even when the
+  alternative scores far lower (the replacement scored 19.3). Real Python's
+  monthly/weekly news posts stay fine *inside* a section; they do not lead.
 - **Do not try to fix this with a rule** (three approaches tested and rejected,
   2026-11-22). A **source-tier prior** fails: 3 of 12 generated picks were
   already tier-1 sources and two were rejected anyway, while two keepers came
@@ -263,7 +270,7 @@ AWS Recent Announcements
   launch-grade item was capped.
 - **Raising the cap is not the fix** (evaluated 2026-11-22). The cap exists to
   reduce fluff; a bigger cap admits more of the tie block, buying one keeper
-  per piece of noise. At ~100 RA items in a re:Invent week a cap generous
+  per piece of noise. At ~100 RA items in a heavy week a cap generous
   enough to stop burying launches would be most of the feed. Fix the ordering
   and the classifier instead.
 - **Validate anything transcribed from diagnostics.** Rebuilding the RA

@@ -13,7 +13,7 @@ Files in this directory
 - `preferences-log.md` — chronological log of heuristic / editorial changes and
   hard-won learnings. Append-only.
 
-Current state (as of 2026-11-22)
+Current state (as of 2026-11-29)
 --------------------------------
 The system is stable and the weekly cadence is:
 
@@ -134,11 +134,21 @@ Recently verified (so a fresh session does not re-discover):
   support a classifier. **The weekly manual check of GitHub Blog and the CNCF
   deep-dives is the fix** — see `editorial.md`. Do not re-propose a scoring
   change here without new evidence.
-- **Substack tag loop needs polling, not a fixed wait** (2026-11-22) — the
-  documented 120ms sleep clicked 16 of 33 with the misses in a contiguous run.
-  Retrying only the `missing` tags is safe and is the correct recovery; only
-  re-adding tags that already succeeded triggers the alert flood. See
-  `publish.md` Step 7.
+- **Substack tag loop: re-open the listbox before every tag** (2026-11-29) —
+  the listbox closes after the first few selections and renders 0 options, so
+  no amount of waiting helps. `combo.click()` restores 72 options. The
+  2026-11-22 "needs polling, the dropdown gets slower" note was **a wrong
+  diagnosis**; last week's retry worked because it re-opened the dropdown as a
+  side effect. **Verify against the chip list, never `dialog.innerText`** — a
+  substring test matches "AI" inside "Scan for AI text" and silently passes.
+  Retrying only genuinely-missing tags is safe; re-adding successful ones
+  triggers the alert flood. See `publish.md` Step 7.
+- **The Substack session can expire** (first time 2026-11-29, after 10 weeks).
+  Every URL redirects to sign-in; the user must log in manually. See the
+  Phase 4 preamble in `publish.md`.
+- **re:Invent 2026 is the week of 2026-12-06.** 2026-11-22 was two weeks out
+  (mis-logged as "pre-week"); 2026-11-29 was Thanksgiving. Expect the volume
+  spike — and the first real test of RA tie-breaking — in the 12-06 run.
 - **Screenshots are now confined to the repo / `.playwright-mcp/`**
   (2026-10-18) — `browser_take_screenshot` rejects absolute paths outside
   those roots, so the 2026-10-11 repo-root leak can no longer happen that

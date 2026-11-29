@@ -54,6 +54,14 @@ MCP server with `--user-data-dir /Users/ankitpatterson/.playwright-profiles/subs
 session persists. If you're not logged in, the user must do it once manually in
 the browser the MCP server launches.
 
+**The session CAN expire** (first seen 2026-11-29, after a 10-week unbroken
+streak from 2026-09-20). Symptom: both `/publish/home` and the new-post URL
+redirect to `substack.com/sign-in?...&for_pub=weirdion` with "This page is
+private". That is not a selector regression and nothing in the runbook
+recovers it. **Stop and ask the user to sign in** in the browser window the
+MCP server already has open, then re-run Step 2 — the draft id will be new.
+Never touch the credentials or the login flow.
+
 **ALWAYS stop before clicking "Send to everyone now"**. The user verifies and
 publishes manually.
 
@@ -208,15 +216,25 @@ browser_evaluate →
 `setValue` uses the native descriptor setter so React sees the change; a plain
 `input.value = ''` gets ignored.
 
-**Poll for each option instead of using a fixed wait** (2026-11-22). With the
-fixed 120ms `sleep` above, the loop clicked only **16 of 33**, and the 17
-misses were a *contiguous run* from the middle of the list onward — the
-dropdown gets slower as it goes. Replace the fixed wait with a poll:
+**Re-open the listbox before every tag** (2026-11-29). This is the fix; the
+2026-11-22 "poll instead of a fixed wait" note below it was **a wrong
+diagnosis** and is kept only so it is not re-derived.
+
+The listbox **closes after the first few selections** and then renders **0
+options**, so every later lookup fails no matter how long it waits. On
+2026-11-29 the documented loop set **4 of 33**, and adding the poll changed
+nothing. Probing the closed state showed `optionCount: 0`; a single
+`combo.click()` restored **72 options**, and typing then filtered to the exact
+tag in ~1s. Add the click (and clear the value *before* it, not only after):
 
 ```
+      setValue(combo, '');
+      combo.focus();
+      combo.click();                 // re-open the listbox — REQUIRED
+      await sleep(150);
       setValue(combo, t);
       let opt = null;
-      for (let i = 0; i < 20; i++) {            // up to ~2s per tag
+      for (let i = 0; i < 25; i++) { // poll; harmless, not the fix
         await sleep(100);
         opt = [...document.querySelectorAll('[role="option"]')]
           .find(o => o.textContent.trim() === t);
@@ -224,26 +242,48 @@ dropdown gets slower as it goes. Replace the fixed wait with a poll:
       }
 ```
 
-**TRUST the `clicked: N` return value** for tags that succeeded. Tags are
-saved server-side even if the chip UI doesn't fully re-render.
+**Superseded (2026-11-22, wrong):** "the dropdown gets slower as it goes" —
+latency was never the cause. That week's retry succeeded because retrying
+re-opened the dropdown as a side effect, not because it waited longer.
 
-**Never re-run the batch over tags that already succeeded** — that is what
-triggers Substack's "Tag already set" alert flood, which jams the dialog state
-and takes many `browser_handle_dialog` calls to drain. **Retrying only the
-tags reported `missing` is safe and is the correct recovery** (done
-2026-11-22: 18 missing, all 18 clicked on the retry, `missing: []`, 34/34
-rendered, no alert). Distinguish the two cases before deciding:
+**Verify against the chip list, never `dialog.innerText`.** A substring test
+over the whole dialog is **not a verification** — it silently passes. On
+2026-11-29 `innerText.includes(tag)` matched "AI" inside "Scan for AI text"
+and "ML" elsewhere, so a retry loop reported all 30 tags `(present)` and
+skipped every one. A length-growth check (`after.length > before.length`)
+failed the same way for short tags that are substrings of longer ones already
+added (`AI` in `Agentic AI`, `CDK`, `IaC`) — 7 false failures. Read the chip
+lines bounded by the two labels and compare exactly:
 
 ```
 browser_evaluate →
   () => {
-    const txt = document.querySelector('[role="dialog"]').innerText;
     const all = [ ...the 34 tags... ];
-    return { absent: all.filter(t => !txt.includes(t)) };
+    const d = document.querySelector('[role="dialog"]');
+    const lab = [...d.querySelectorAll('*')].find(e =>
+      e.children.length === 0 && e.textContent.trim() === 'Add tags');
+    let r = lab;
+    for (let i = 0; i < 6 && r; i++) r = r.parentElement;
+    const lines = (r ? r.innerText : '').split('\n').map(s => s.trim());
+    const s = lines.indexOf('Add tags'), e = lines.indexOf('Social preview');
+    const chips = s >= 0 && e > s ? lines.slice(s + 1, e) : [];
+    return { setCount: chips.length,
+             missing: all.filter(t => !chips.includes(t)),
+             extra: chips.filter(t => !all.includes(t)) };
   }
 ```
-If `absent` is empty the chips are merely not rendering — leave it alone. If
-`absent` lists tags, those genuinely did not register; retry just those.
+Expect `{ setCount: 34, missing: [], extra: [] }`.
+
+**Do NOT trust the loop's own `clicked: N`.** On 2026-11-29 it counted a
+`Python` click that never registered, and counted `Bedrock` as added when it
+had not stuck. The chip-list read above is the only reliable source.
+
+**Never re-run the batch over tags that already succeeded** — that is what
+triggers Substack's "Tag already set" alert flood, which jams the dialog state
+and takes many `browser_handle_dialog` calls to drain. **Retrying only the
+genuinely missing tags is safe and is the correct recovery** (2026-11-22: 18
+retried, all 18 set; 2026-11-29: 29 retried in one pass, then `News` and
+`Bedrock` individually → 34/34, no alert either week).
 
 If the user wants to verify the chips, they can refresh the page and reopen
 the Publish dialog — all 34 chips will render correctly from server state.
@@ -357,6 +397,11 @@ Known symptoms and how to interpret them
 ----------------------------------------
 - **Only 2 tag chips visible after batch-click** — expected. Tags are saved
   server-side. Refresh + reopen Publish dialog to verify chip rendering.
+- **Tag loop sets only the first few tags** (4 of 33 on 2026-11-29) — the
+  listbox closed and is rendering 0 options. Not latency. Re-open it with
+  `combo.click()` before each tag; see Step 7.
+- **Every page redirects to `substack.com/sign-in`** — the persistent profile's
+  session expired. Ask the user to sign in; see the Phase 4 preamble.
 - **"Tag already set" alert appears** — you retried a tag that the previous
   batch already added. Stop, do not click any more options, dismiss the alert
   with `browser_handle_dialog`, and trust the original batch's result.

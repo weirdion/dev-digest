@@ -618,7 +618,9 @@ Other notes:
 
 2026-11-22 — The RA cap sorted by date, not score (four weeks misdiagnosed)
 ----------------------------------------------------------------------------
-re:Invent pre-week: 265 items in (100 of them RA, vs ~45 typical), 68 bullets
+Two weeks before re:Invent (mis-labelled "re:Invent pre-week" when first
+written; re:Invent 2026 week is 2026-12-06): 265 items in (100 of them RA,
+vs ~45 typical), 68 bullets
 published across 8 sections. Runbook clean on every selector except the tag
 loop (see below) — fifth consecutive run.
 
@@ -787,6 +789,88 @@ evidence.
 read the code path before naming a cause; backtest before shipping and report
 the result even when it kills the proposal; a test that passes with its fix
 reverted is not a test; not every confirmed problem is worth code.
+
+2026-11-29 — Thanksgiving week; the tag loop's 2026-11-22 diagnosis was wrong
+------------------------------------------------------------------------------
+Thin week by design: 115 items in (vs 265), 102 unique, **34 bullets** across
+7 sections. GitHub Blog returned **0** items, Cloudflare 0, Uber 0, Terraform /
+Pulumi / CDK 0, CNCF 1 (a KubeCon recap). RA 15 published / 37 cut.
+
+**Seasonality corrected by the user.** I had logged 2026-11-22 as "re:Invent
+pre-week" and read this week's drop as the post-re:Invent lull. Both wrong:
+2026-11-22 was two weeks out, **this** week is Thanksgiving, and **re:Invent is
+2026-12-06**. The surge is still ahead, not behind. Corrected in this file and
+in `editorial.md` (which had used "a re:Invent week" to mean ~100 RA items).
+
+**The RA cap fix behaves correctly on real data** — first non-synthetic check.
+Within every severity band, everything published outranks everything cut
+(medium 27.9 vs 26.3 top cut; low 27.9 vs 23.6). **Caveat on my own claim:** I
+first reported this as "lowest published 27.9 vs highest cut 26.3" globally,
+which is meaningless — the cap is per-severity, and the lowest published RA is
+actually 21.3 (Critical, a band whose cap was never reached). The conclusion
+stands; the evidence as first stated did not. **This is still not the hard
+case**: thin weeks were never the risk. Tie-breaking under re:Invent volume is,
+and that arrives next week.
+
+**Substack: the session expired** for the first time since 2026-09-20 — every
+URL redirected to sign-in. User signed in manually; nothing else recovers it.
+Recovery step added to `publish.md`.
+
+**The tag loop's documented cause was wrong, and so was last week's fix.**
+The runbook loop set **4 of 33**. Polling — the change I made on 2026-11-22 —
+made no difference, because latency was never the cause. Probing the failed
+state showed the listbox had **closed** and was rendering **0 options**; one
+`combo.click()` restored **72**, and filtering then worked in ~1s. Last week's
+retry succeeded because retrying re-opened the dropdown as a side effect, not
+because it waited longer. `publish.md` Step 7 now leads with the click and
+marks the "dropdown gets slower" note superseded.
+
+**Two of my own verifications were incapable of failing.** Both found only
+because I kept re-checking rather than trusting a green result:
+- A retry loop guarded on `dialog.innerText.includes(tag)` — which matched
+  "AI" inside "Scan for AI text" — so it reported all 30 tags `(present)` and
+  skipped every one.
+- A follow-up used `after.length > before.length`, which produced 7 false
+  failures on short tags that are substrings of ones already added (`AI` in
+  `Agentic AI`, `CDK`, `IaC`).
+The loop's own `clicked: N` was also wrong in both directions (counted a
+`Python` click that never registered; counted `Bedrock` as added when it had
+not stuck). Only reading the chip lines bounded by the "Add tags" and "Social
+preview" labels and comparing exactly gave the truth: 5 set, then 32, then
+34/34. **Same failure class as the RA-cap test that passed with its fix
+reverted** — a check that cannot fail is not a check. Final state verified
+`{ setCount: 34, missing: [], extra: [] }`.
+
+**Editorial decisions** (user approved at the Phase 2 gate):
+- **Top pick #1 replaced.** A Real Python *AI-news roundup* led at 43.9 — an
+  aggregator's link list leading an aggregator. No GitHub Blog or CNCF
+  deep-dive existed to promote, so the standing rule had nothing to offer;
+  used the Ars agentic-0-day story and the CloudFront GTA VI traffic piece
+  (19.3). This is the known top-pick pattern, deliberately **not** re-proposed
+  as a code change.
+- **Security 7 -> 9.** `per_section_cap` cut two real CVEs — AWS-LC
+  out-of-bounds write in padded block cipher decryption (35.3, the broadest
+  blast radius of the eight, since AWS-LC sits under much of the SDK surface)
+  and pgactive stack buffer overflow (37.5) — while an OpenAI/Cisco product
+  launch sat in the section at 19.3. Restored both, cut the PR post, moved the
+  Iranian freezer-sabotage story in from AWS & Cloud. **The usual failure
+  reversed**: no Ars incident was crowded out this week; bulletins were.
+- **AWS & Cloud down to 1.** Thin, but every item earns its place.
+- **ML & AI 7 -> 4**, cutting policy/gossip (Nvidia boardroom politics) and
+  two science-interest pieces with no engineering content.
+- **All three Real Python tutorials cut** (Conditional Statements, K-Means,
+  pandas Gradebook). User: "cut it" on the gradebook when asked directly.
+
+**Real Python leaked again — sixth week running.** 7 RP items published, **4
+with `heuristic_score == 0.0`**, and all three cut tutorials were among them;
+the keeper shapes (LangChain, LLM-eval, No-AI-Slop) all score above zero. That
+is a cleaner separator than any title regex tried so far, and worth a backtest
+across the six stored weeks **before** re:Invent week, when manual RP cuts will
+compete with RA triage for attention. Still proposed, not shipped.
+
+Validation passed first try: 34 bullets, 0 unknown URLs, 0 date mismatches, 0
+title drift, 0 duplicates. HTML and editor paste both 7 h2 / 4 h3 / 34 li /
+36 links. Draft 227096805, stopped before send.
 
 How to add a new entry
 ----------------------
