@@ -242,6 +242,9 @@ tag in ~1s. Add the click (and clear the value *before* it, not only after):
       }
 ```
 
+**Confirmed on 2026-12-06**: 33/33 in a single pass, no retry, on a 150-item
+re:Invent week. Last week the same list took three passes. The click is the fix.
+
 **Superseded (2026-11-22, wrong):** "the dropdown gets slower as it goes" —
 latency was never the cause. That week's retry succeeded because retrying
 re-opened the dropdown as a side effect, not because it waited longer.
@@ -357,6 +360,13 @@ browser_evaluate →
   (btn || imgs[0]).click();
 ```
 
+**The `src` tail is URL-encoded and truncates before the asset id** — slicing
+the last 60 chars of `src.split('/').pop()` returns the same prefix for both
+thumbnails and tells you nothing. Decode and match the id instead:
+`decodeURIComponent(im.src).match(/public\/images\/([0-9a-f-]{8,})/i)`.
+Observed stable across 2026-11-29 and 2026-12-06: cover `969f6fef`, avatar
+`16a36796` — match on position-then-verify-by-id, do not hardcode.
+
 Before clicking, list the images with their `naturalWidth/Height` and `src`
 tail. Both thumbnails are 40x40 and only the `src` asset id distinguishes
 them. After clicking, re-list: the selected cover appears as a 460x241
@@ -373,11 +383,29 @@ will match a non-exact selector.)
 
 ### Step 9 — STOP
 
+**Read audience and comments from the radio inputs, not from label text**
+(2026-12-06). A check written against guessed strings ("Who can read this?")
+returned `null` for both fields — the real headings are "Who can see your full
+post" and "Who can comment". It failed visibly rather than passing falsely, but
+it is the same habit as the 2026-11-29 substring bug: asserting against text
+never observed. Read the state instead:
+
+```
+browser_evaluate →
+  () => {
+    const d = document.querySelector('[role="dialog"]');
+    const radios = [...d.querySelectorAll('input[type="radio"]')];
+    return radios.filter(r => r.checked)
+                 .map(r => ({ name: r.name, value: r.value }));
+  }
+```
+Expect `[{name:'audience',value:'everyone'}, {name:'commentLevel',value:'everyone'}]`.
+
 Take a screenshot to confirm everything is set:
 - ✅ Section: reads "Developer Newsletter", NOT "Choose a section..."
       (the one field that fails silently — see Step 7b)
-- ✅ Audience: Everyone
-- ✅ Comments: Everyone
+- ✅ Audience: `audience=everyone` (radio state, per above)
+- ✅ Comments: `commentLevel=everyone` (radio state, per above)
 - ✅ Tags: chips rendered (all 34 since 2026-09-20; if only the first 2 show,
       that is the old symptom and still fine — trust `clicked: N`, never retry)
 - ✅ Social preview shows correct title + subtitle + cover image

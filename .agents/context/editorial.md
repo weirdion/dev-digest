@@ -49,6 +49,13 @@ Top picks (Interesting Reads, 2 items)
   GitHub posts mid-week at 64-78 against a same-day vendor post at 100.
   **No filter blocks these items — they are eligible and simply outranked**,
   so the manual check is the whole defence.
+- **Two picks from one source beats a bad lead** (2026-12-06). GitHub Blog
+  returned 0 items for the second week running and the generated picks were a
+  re:Invent announcement roundup (44.5) and a Real Python tutorial (41.2), so
+  both CNCF deep-dives were promoted — knowingly breaking host diversity. The
+  diversity rule exists to stop one vendor dominating the lead; it is not worth
+  leading with a roundup or a tutorial to satisfy it. Say so explicitly when
+  making this trade rather than quietly shipping two from one host.
 - **When those feeds are empty, the rule has nothing to offer — pick on merit
   from what exists** (2026-11-29). GitHub Blog returned 0 items and CNCF only
   a KubeCon recap, while a Real Python **AI-news roundup** led at 43.9. A
@@ -147,6 +154,17 @@ concrete benchmark or architectural decision:
   loop calls `is_realpython_tutorial` directly. Until then it relied on an
   ad-hoc keyword list and a "Part 3" tutorial led the 2026-10-26 digest, so
   the old claim that the penalty alone guaranteed this was wrong.
+- **The top-pick gate inherits the classifier, and the classifier caught only
+  5 of 10 RP titles on 2026-12-06** — missing the four highest-scoring ones, so
+  "Python Timer Functions: Three Ways to Monitor Your Code" led the digest.
+  **This is not a wiring bug**: the gate in `DeterministicDigest.py` ran and
+  `is_realpython_tutorial` returned false. Its patterns `\bin python\b` /
+  `\bwith python\b` / `\bfor python\b` all need *Python* to follow a
+  preposition, and "**Python** Timer Functions" leads with it; the guide pattern
+  needs "a guide", so a bare "(Guide)" slips through. **Proposed fix: make
+  `realpython.com` unconditionally ineligible for top picks** — a host check
+  cannot drift, where another regex will. Not shipped; raise it before writing
+  it.
 - **The classifier leaks a different set of title shapes every week** — 3 of
   8 RP titles were caught on 2026-10-26, and the five that leaked were not
   the three shapes logged on 2026-10-18. Expect to cut RP by hand every week
@@ -227,6 +245,13 @@ Security section — incident-driven only
   bootkit 17.1 -> 35.3, DHS leak 6.4 -> 30.2, vs bulletins at 41-53.
   Incidents are now competitive, not guaranteed — **keep checking the
   excluded Ars items by hand.**
+- **Group a cross-industry story into its own section when it spans feeds**
+  (2026-12-06). Five post-quantum-crypto items (Chrome distrusting HTTPS certs,
+  two NSA advisories, the Anthropic encryption paper, the OpenAI/Anthropic joint
+  statement) were scattered across AWS & Cloud and ML & AI, and
+  `per_section_cap` cut one of them outright. A dedicated "Post-Quantum Crypto"
+  section read far better than the same five items dispersed. Same logic as
+  placing the eMudhra bulletin beside the eMudhra stories.
 - **Never let AWS bulletins crowd out real-world incidents.** On 2026-10-26
   the generated section was 8/8 AWS bulletins and the cap excluded all 8 Ars
   Technica items, among them the eMudhra CA compromise, PHP2Shell active

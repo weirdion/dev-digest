@@ -13,7 +13,7 @@ Files in this directory
 - `preferences-log.md` — chronological log of heuristic / editorial changes and
   hard-won learnings. Append-only.
 
-Current state (as of 2026-11-29)
+Current state (as of 2026-12-06)
 --------------------------------
 The system is stable and the weekly cadence is:
 
@@ -105,7 +105,7 @@ Recently verified (so a fresh session does not re-discover):
   literal CVE token. The cap was a symptom; the scorer was the cause — see
   `editorial.md` and the 2026-11-09 `preferences-log.md` entry. Round-robin-
   by-source was backtested and **rejected**; do not revive it.
-- **Fifth consecutive clean runbook run** (2026-10-18 → 2026-11-22) on all
+- **Sixth consecutive clean runbook run** (2026-10-18 → 2026-12-06) on all
   selectors including Step 7b. Still verify the Publish dialog visually.
 - **The RA cap selected by date, not score** — fixed 2026-11-22. A single
   `sort(key=published)` in `DeterministicDigest.py` chose both what survived
@@ -134,6 +134,8 @@ Recently verified (so a fresh session does not re-discover):
   support a classifier. **The weekly manual check of GitHub Blog and the CNCF
   deep-dives is the fix** — see `editorial.md`. Do not re-propose a scoring
   change here without new evidence.
+- **The tag loop ran 33/33 in one pass on 2026-12-06**, confirming
+  `combo.click()` as the correct fix (three passes were needed the week before).
 - **Substack tag loop: re-open the listbox before every tag** (2026-11-29) —
   the listbox closes after the first few selections and renders 0 options, so
   no amount of waiting helps. `combo.click()` restores 72 options. The
@@ -146,9 +148,21 @@ Recently verified (so a fresh session does not re-discover):
 - **The Substack session can expire** (first time 2026-11-29, after 10 weeks).
   Every URL redirects to sign-in; the user must log in manually. See the
   Phase 4 preamble in `publish.md`.
-- **re:Invent 2026 is the week of 2026-12-06.** 2026-11-22 was two weeks out
-  (mis-logged as "pre-week"); 2026-11-29 was Thanksgiving. Expect the volume
-  spike — and the first real test of RA tie-breaking — in the 12-06 run.
+- **re:Invent 2026 was the week of 2026-12-06** — 157 items, 79 unique RA.
+  **The RA cap fix passed its real test**: no inversion in any severity band at
+  full volume. The feared tie-break pileup did not recur (scores spread out,
+  unlike the 43-at-25.7 cluster of 2026-11-22), so tie-breaking is untested
+  rather than proven safe. The cap caveat is closed; tie-breaking stays open.
+- **The Real Python top-pick gate leaked on 2026-12-06 and it is not a wiring
+  bug** — the gate ran, `is_realpython_tutorial` just returned false. It catches
+  5 of 10 RP titles and misses the highest-scoring ones, because its patterns
+  need *Python* to follow a preposition ("in/with/for Python") and the leaking
+  titles lead with it. **A host-level top-pick ban on `realpython.com` is
+  proposed, not shipped** — do not add another regex. See `editorial.md`.
+- **`heuristic == 0.0` is not (yet) a Real Python separator.** 4 of 7 published
+  RP items on 2026-11-29, but only 1 of 6 on 2026-12-06 — that week all 19 RP
+  items carried the same date (a feed-wide republish), so freshness floated the
+  whole set. Confounded; re-check 2026-12-13 before backtesting.
 - **Screenshots are now confined to the repo / `.playwright-mcp/`**
   (2026-10-18) — `browser_take_screenshot` rejects absolute paths outside
   those roots, so the 2026-10-11 repo-root leak can no longer happen that

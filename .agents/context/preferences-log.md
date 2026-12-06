@@ -872,6 +872,121 @@ Validation passed first try: 34 bullets, 0 unknown URLs, 0 date mismatches, 0
 title drift, 0 duplicates. HTML and editor paste both 7 h2 / 4 h3 / 34 li /
 36 links. Draft 227096805, stopped before send.
 
+2026-12-06 — re:Invent week; the RA cap fix holds, the RP top-pick gate does not
+--------------------------------------------------------------------------------
+The volume week this log has been pointing at since 2026-11-22. 157 items in,
+150 after filtering, 59 bullets generated, **42 published** across 8 sections.
+**79 unique RA items** (vs 15 last week): 19 published, 60 cut. (The feed
+reported 84; 79 is the deduped count carrying a severity — the raw feed number
+is not the right denominator and was wrong in my first draft of this entry.)
+Runbook clean on every selector — sixth consecutive run, and the first in which
+the tag loop needed no retry.
+
+**The RA cap fix passes its real test.** This was the open caveat: thin weeks
+were never the risk, tie-breaking under volume was. Checked within every
+severity band — nothing published is outranked by anything cut (medium: lowest
+published 41.9 vs highest cut 41.0; low: 34.7 vs 34.7; high: 20.6 vs 17.1;
+critical: cap never reached). **The 2026-11-22 tie-break worry did not
+materialise** because scores spread out this week rather than clustering: the
+43-items-at-25.7 pileup of two weeks ago did not recur at re:Invent volume.
+That is a weaker result than it sounds — the mechanism is untested, not proven
+absent — but the cap itself selected correctly on the heaviest week of the year.
+Caveat closed on the cap; tie-breaking remains theoretically open.
+
+**The Real Python top-pick gate failed, and the trace shows no wiring bug.**
+A beginner tutorial ("Python Timer Functions: Three Ways to Monitor Your Code",
+41.2) took the lead slot. The gate at `DeterministicDigest.py:609` is present,
+correctly placed before the host-diversity check, and it ran. Both defences
+simply returned false:
+- the ad-hoc keyword list (`:600`) looks for `primer`/`beginner`/`how to`/
+  `tutorial`/`introduction` — none present in the title;
+- `is_realpython_tutorial` matched none of its 19 patterns. `\bin python\b`,
+  `\bwith python\b` and `\bfor python\b` all require *Python* to follow a
+  preposition; "**Python** Timer Functions" leads with it.
+
+Tested against all 10 non-quiz RP titles this week: **the classifier catches
+5 of 10** (I said 4 when first reporting this to the user — recount), and
+misses the four highest-scoring ones, which are exactly the ones that reached
+the digest and the top-pick slot. Catching half is not the problem; catching
+the wrong half is. "Common Python Data Structures **(Guide)**" is the sharpest miss: the
+guide pattern requires "a guide" or "complete guide", so a bare parenthesised
+`(Guide)` slips through.
+
+This is the shape-drift failure `editorial.md` has predicted since 2026-10-26,
+now reaching the top-pick gate because that gate inherits the same classifier.
+Adding `^python \w+ functions` would fix today's four and miss next week's.
+**Proposed, not shipped: make `realpython.com` unconditionally ineligible for
+top picks** — a one-line host check that cannot drift, strictly narrower than
+the host-level per-section cap proposed since 2026-10-26. The keeper shapes
+(version previews, monthly news, PEP coverage) already belong *inside* a
+section; `editorial.md` says they "do not lead."
+
+**The RP `heuristic == 0.0` hypothesis is confounded this week — treat as no
+evidence.** Last week 4 of 7 published RP items scored 0.0 and all three cut
+tutorials were among them. This week only **1 of 6**, with four tutorials
+published at h=16.0. The cause is a dating artifact, though **not the one I first wrote**: I
+claimed all 19 RP items carried today's date. They do not — **11 of the 18 in
+diagnostics are dated 2026-12-06**, the rest spread back to 11-30. What matters
+is that *every published* RP item is dated 2026-12-06 and every one of the four
+leaking tutorials sits in that same-day block at freshness=100, so combined
+score is dominated by recency and `heuristic` stops discriminating. The
+conclusion (this week says nothing about the h==0.0 signal) holds; the evidence
+as first stated did not. User's call: expected distortion from the influx,
+re-check on 2026-12-13 before spending effort on a backtest.
+
+**Editorial decisions** (user approved at the Phase 2 gate):
+- **Both top picks replaced.** Generated: an AWS re:Invent security-announcement
+  roundup (44.5) and the RP tutorial (41.2). Used two CNCF deep-dives — the
+  OTel/eBPF overhead measurement (27.0, which the generator had buried in
+  **Misc**) and the 2,500-VM KubeVirt lab rebuild (23.6). **Host diversity was
+  deliberately broken** (both CNCF) — GitHub Blog returned 0 items for the
+  second week running, and leading with a tutorial or a vendor roundup is worse
+  than two posts from one strong source. Flagged to the user as a trade-off,
+  not slipped through.
+- **Dev Tools & Languages deleted** — all five items were RP tutorials. Section
+  emptied rather than padded, per the "cap is a fluff filter, not a quota" rule
+  read in the direction that thin sections do not earn filler.
+- **New section: Post-Quantum Crypto.** Chrome distrusting HTTPS certs, the
+  NSA's two advisories, the Anthropic encryption-paper explainer and the
+  OpenAI/Anthropic joint statement were scattered across AWS & Cloud and cut by
+  `per_section_cap` ("NSA advises immediate transition", 25.7). Grouped as the
+  week's real cross-industry story — the same root-cause-grouping logic the
+  2026-10-26 eMudhra note establishes.
+- **ML & AI 8 → 2**, cutting five OpenAI customer stories (Sierra, Intuit,
+  Pillsbury, California, "demand for frontier intelligence") — vendor case
+  studies with no benchmarks.
+- **Security: cut the GoDaddy/Daybreak OpenAI story** (39.6), vendor AI-security
+  PR, the exact shape the rule names. Six real AWS CVE bulletins remain.
+- **RA restorations from the cut list:** SageMaker AI optimizer (40.2, the
+  highest heuristic of any cut item), AWS Credential Daemon (37.5), Aurora
+  cluster groups and data groups (32.6 each), EC2 C9gn Graviton5 (34.7, cut at
+  the low cap by 0.1).
+- **"AWS Ops Agent" is a six-item service-family flood** — constellations
+  (46.6) published, five cut (41.0 / 39.6 / 39.6 / 34.0 / 27.0). Same shape as
+  the DevOps Agent pattern in `editorial.md`. Note the cap did the right thing
+  unaided here: the highest scorer is the one that shipped.
+- Kubernetes/Containers rebuilt (the K8s PSI post was misrouted to ML & AI);
+  Misc eliminated, third time in four weeks.
+
+**Substack: the tag loop landed 33/33 in one pass, no retry.** First clean run
+of the loop since the breakage began on 2026-11-22, and direct confirmation
+that `combo.click()` was the right diagnosis — last week the same list took
+three passes. Chip-list verification returned `{ setCount: 34, missing: [],
+extra: [] }`. Session did not expire (one week after the first expiry).
+
+**A third verification of mine was written wrong.** My first audience/comments
+check used invented label strings ("Who can read this?") and returned `null`
+for both fields — the real labels are "Who can see your full post" and "Who can
+comment". It failed *visibly* rather than passing falsely, so it is not the
+2026-11-29 class of silent bug, but it is the same root habit: asserting
+against a string I had not observed. Reading `input[type=radio]` `name`/
+`checked` state gave the truth (`audience=everyone`, `commentLevel=everyone`).
+That reader is now in `publish.md` Step 9.
+
+Validation passed first try: 42 bullets, 0 unknown URLs, 0 date mismatches, 0
+title drift, 0 duplicates. HTML and editor paste both 8 h2 / 4 h3 / 42 li /
+11 ul / 44 links. Draft 228150911, stopped before send.
+
 How to add a new entry
 ----------------------
 - Date the entry (YYYY-MM-DD) and give it a short heading.
