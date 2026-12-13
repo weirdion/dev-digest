@@ -154,17 +154,23 @@ concrete benchmark or architectural decision:
   loop calls `is_realpython_tutorial` directly. Until then it relied on an
   ad-hoc keyword list and a "Part 3" tutorial led the 2026-10-26 digest, so
   the old claim that the penalty alone guaranteed this was wrong.
-- **The top-pick gate inherits the classifier, and the classifier caught only
-  5 of 10 RP titles on 2026-12-06** — missing the four highest-scoring ones, so
-  "Python Timer Functions: Three Ways to Monitor Your Code" led the digest.
-  **This is not a wiring bug**: the gate in `DeterministicDigest.py` ran and
-  `is_realpython_tutorial` returned false. Its patterns `\bin python\b` /
-  `\bwith python\b` / `\bfor python\b` all need *Python* to follow a
-  preposition, and "**Python** Timer Functions" leads with it; the guide pattern
-  needs "a guide", so a bare "(Guide)" slips through. **Proposed fix: make
-  `realpython.com` unconditionally ineligible for top picks** — a host check
-  cannot drift, where another regex will. Not shipped; raise it before writing
-  it.
+- **FIXED 2026-12-13: Real Python needs an allow-listed keeper shape to take a
+  top pick.** The classifier gate is not a wiring bug and never was — it ran
+  every week and `is_realpython_tutorial` simply returned false. Its patterns
+  `\bin python\b` / `\bwith python\b` / `\bfor python\b` need *Python* to
+  follow a preposition, so "**Python** Timer Functions" (2026-12-06) and
+  "**Python** pandas: Tricks & Features" (2026-12-13) both led the digest. Catch
+  rate moved 5/10 → 9/11 between those weeks and **the two it missed were still
+  the top scorers**, which is the whole argument against another regex.
+  `DeterministicDigest.py` now requires `is_realpython_keeper()` for any
+  realpython.com top pick.
+- **The ban is keeper-aware, and the backtest is why.** An *unconditional* host
+  ban — which this file proposed for three weeks — was wrong. Over 70 stored
+  weeks Real Python took a top pick 14 times and **7 were keepers**: the Python
+  3.14/3.15 preview series and the monthly news roundups. The unconditional
+  version would have blocked 7 keepers to stop 7 tutorials, removing exactly the
+  posts that should lead a thin Python week to save a two-minute manual cut. **Do not "simplify" this to a bare
+  host check.** Verified 14/14 against those weeks.
 - **The classifier leaks a different set of title shapes every week** — 3 of
   8 RP titles were caught on 2026-10-26, and the five that leaked were not
   the three shapes logged on 2026-10-18. Expect to cut RP by hand every week
@@ -245,6 +251,11 @@ Security section — incident-driven only
   bootkit 17.1 -> 35.3, DHS leak 6.4 -> 30.2, vs bulletins at 41-53.
   Incidents are now competitive, not guaranteed — **keep checking the
   excluded Ars items by hand.**
+- **One item does not carry a section** (2026-12-13). Only the Istio PQC update
+  appeared this week, so it went to Kubernetes/Containers rather than keeping a
+  Post-Quantum Crypto heading alive. The 2026-12-06 five-item cluster was the
+  exception that justified the section, not a new standing one — rebuild the
+  section when the cluster reappears, do not carry it week to week.
 - **Group a cross-industry story into its own section when it spans feeds**
   (2026-12-06). Five post-quantum-crypto items (Chrome distrusting HTTPS certs,
   two NSA advisories, the Anthropic encryption paper, the OpenAI/Anthropic joint
@@ -252,6 +263,13 @@ Security section — incident-driven only
   `per_section_cap` cut one of them outright. A dedicated "Post-Quantum Crypto"
   section read far better than the same five items dispersed. Same logic as
   placing the eMudhra bulletin beside the eMudhra stories.
+- **Fifth occurrence 2026-12-13.** "Critical Windows vulnerability is under
+  mass exploitation by a hacker free-for-all" (Ars, 25.7) was cut by
+  `per_section_cap` behind 5 AWS bulletins, and two more security items were
+  misrouted to AWS & Cloud (the passport-data breach at 25.7, `gh secure` at
+  25.6). `PER_SOURCE_SECTION_SHARE` did not prevent it. The weekly manual check
+  is still the only thing that catches this — treat it as required, not
+  advisory.
 - **Never let AWS bulletins crowd out real-world incidents.** On 2026-10-26
   the generated section was 8/8 AWS bulletins and the cap excluded all 8 Ars
   Technica items, among them the eMudhra CA compromise, PHP2Shell active

@@ -45,6 +45,17 @@ _REALPYTHON_KEEP_RE = tuple(re.compile(p, re.IGNORECASE) for p in REALPYTHON_KEE
 _REALPYTHON_TUTORIAL_RE = tuple(re.compile(p, re.IGNORECASE) for p in REALPYTHON_TUTORIAL_PATTERNS)
 
 
+def is_realpython_keeper(title: str) -> bool:
+    """True for the Real Python shapes that are worth a top-pick slot.
+
+    Version previews ("Python 3.15 Preview: Lazy Imports"), monthly news
+    roundups and PEP coverage. Backtested over 70 stored weeks: Real Python
+    took a top pick in 14 of them, and 7 of those were these shapes, so an
+    unconditional host ban would have blocked as many keepers as tutorials.
+    """
+    return any(rx.search(title) for rx in _REALPYTHON_KEEP_RE)
+
+
 def is_realpython_tutorial(title: str, host: str) -> bool:
     """True for Real Python's beginner/intermediate tutorial shapes.
 

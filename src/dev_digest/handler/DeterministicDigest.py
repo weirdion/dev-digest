@@ -25,6 +25,7 @@ from dev_digest.utility.tools import canonicalize_url, normalize_text
 from dev_digest.utility.scoring import (
     classify_recent_announcement,
     get_profile,
+    is_realpython_keeper,
     is_realpython_tutorial,
     score_candidate,
 )
@@ -607,6 +608,15 @@ class DeterministicDigest:
             # misses shapes the classifier catches (and vice versa), so gate on
             # the classifier too -- a tutorial must never take a top-pick slot.
             if is_realpython_tutorial(item.title, host):
+                continue
+            # Host-level backstop. The classifier leaks a different title shape
+            # every week and each time it is the highest scorer that leaks:
+            # 5 of 10 caught on 2026-12-06 ("Python Timer Functions" led the
+            # digest), 9 of 11 on 2026-12-13 ("Python pandas: Tricks & Features"
+            # led it). Adding regexes has not converged in three attempts, so
+            # require an allow-listed keeper shape instead -- Real Python leads
+            # only on a version preview, a news roundup or PEP coverage.
+            if host.endswith("realpython.com") and not is_realpython_keeper(item.title):
                 continue
             if host in seen_hosts:
                 continue

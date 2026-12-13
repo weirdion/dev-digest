@@ -987,6 +987,109 @@ Validation passed first try: 42 bullets, 0 unknown URLs, 0 date mismatches, 0
 title drift, 0 duplicates. HTML and editor paste both 8 h2 / 4 h3 / 42 li /
 11 ul / 44 links. Draft 228150911, stopped before send.
 
+2026-12-13 — the Real Python host ban, scoped by backtest
+----------------------------------------------------------
+Normal-volume week after re:Invent: 178 fetched, 166 filtered, **55 generated
+bullets across 8 sections**, 46 published across 9 sections (the extra section
+is Kubernetes & Containers, built by hand from cap exclusions and misroutes).
+47 unique RA items with a severity (11 published, 36 cut) against 79 last week.
+
+**The RA cap passed cleanly for the second consecutive week.** No inversion in
+any severity band: medium lowest-published 30.6 vs highest-cut 28.4, low 27.8
+vs 26.3, high 1 item with nothing cut, critical empty. Scores again spread out
+rather than piling into a tie block, so **tie-breaking is still untested, not
+fixed** — two clean weeks do not exercise it.
+
+**The `heuristic == 0.0` Real Python hypothesis is dead.** The user scoped this
+on 2026-12-06 as "revisit if it still holds next week". It does not: the split
+this week falls at h=2.0, and the two *highest*-scoring RP items carry h=16.0
+("Python pandas: Tricks & Features", which led the digest, and "Introduction to
+Python 3"), the opposite of the hypothesis. The 4-of-7 reading on 2026-11-29
+was coincidence. Do not backtest this; it is closed.
+
+**The host-level top-pick ban shipped, but narrower than it was proposed.**
+Backtesting it over 70 stored weeks before writing any code changed the design
+and is the entire reason it is not a bug:
+
+- Real Python took a top-pick slot in **14 of 70 weeks**.
+- **7 of those 14 were allow-listed keepers** — the Python 3.14 / 3.15 preview
+  series (5 weeks) and news roundups like "pandas 3.0 Lands Breaking Changes
+  and Other Python News for February".
+- An **unconditional** host ban would therefore have blocked **as many keepers
+  as tutorials**: 7 wrong blocks against 7 correct ones, a coin flip. Worse than
+  the even split suggests, because the keepers are exactly the content that
+  should lead a thin Python week, while the tutorials it stops are a two-minute
+  manual cut.
+
+Shipped instead: `realpython.com` is ineligible for top picks **unless a keeper
+pattern matches**. `is_realpython_keeper()` in `scoring.py` reuses the existing
+`_REALPYTHON_KEEP_RE`, so there is no second keyword list to drift; the gate in
+`DeterministicDigest.py` calls it after `is_realpython_tutorial`. Verified
+against all 14 historical picks: **14/14 behave as intended.** Two tests, and
+the backstop test was confirmed to **fail with the fix reverted** (the keeper
+test guards the other direction).
+
+**On the proposal itself — I was wrong about its cost for three weeks.** I
+raised the unconditional ban on 2026-11-29, 2026-12-06 and again this week, each
+time arguing "a host check cannot drift, where another regex will." The drift
+argument was correct. The *scoping* was not, and I never checked how often Real
+Python legitimately earns the slot until the backtest. The three weeks of
+evidence I kept citing were selected from the weeks where the classifier failed
+— a biased sample of my own choosing. The rule in `prompt.md` about backtesting
+before shipping is what caught this; it would have shipped a net-negative change
+otherwise.
+
+Also corrected mid-session: I told the user the ban would block 5 offenders;
+the full 14-week run shows **7**. I had missed two cases the existing classifier
+already catches (2025-12-28 LlamaIndex, 2026-03-02 YData Profiling).
+
+**The classifier caught 9 of 11 scored RP titles this week** (5 of 10 last
+week) and still leaked the two highest scorers. Real Python shipped **22 items,
+21 unique after dedupe** — the most yet, 11 of them "Quiz:" posts scoring 0.0. Better pattern coverage did not help where
+it matters — further evidence for the host backstop over more regexes.
+
+Editorial decisions:
+
+- **Top picks:** GitHub Blog returned 6 items after two empty weeks, and the
+  scorer and the "GitHub leads" rule agreed for once — "Update on the May 2026
+  GitHub security incident" (66.3, h=58.0) was both top scorer and best read.
+  Second slot: CNCF Linkerd federated anchors (34.8), replacing the RP pandas
+  tutorial. Host diversity preserved with no trade needed, unlike last week.
+- **Security: the minority-source cap failure fired for the fifth time.**
+  "Critical Windows vulnerability is under mass exploitation" (Ars, 25.7) was
+  cut by `per_section_cap` behind 5 AWS bulletins. Restored, along with the
+  passport-data story (25.7) and `gh secure` (25.6), both misrouted to AWS &
+  Cloud. Cut the GitHub availability report — uptime postmortem, not an incident.
+- **ML & AI:** cut three OpenAI PR items (SF housing loans, Human Rights Day,
+  Australian privacy notice) and the Nvidia smuggling story.
+- **New Kubernetes & Containers section** built from cap exclusions and
+  misroutes: Kueue/Karpenter CapacityBuffers (misrouted to ML & AI), Istio PQC,
+  KWOK, EKS ModelExpress.
+- **No Post-Quantum section this week** — only the Istio PQC item appeared, and
+  one item does not carry a section. Last week's five-item cluster was the
+  exception, not a new standing section.
+
+**My hand-transcription produced an invented URL again** — the exact 2026-10-18
+failure. I wrote the EKS ModelExpress slug as `...-and-run-ai-model-streamer/`;
+the real one ends `-and-efa/`, and I had the title wrong to match. Also one
+wrong date (Kafka consumer loop, 12-08 vs 12-07). **The validation script caught
+all three before conversion** — this is why the cross-check against
+`debug_ranking.json` is mandatory rather than advisory. Second occurrence of
+this exact class; the lesson is that transcribing from memory of a diagnostics
+dump is not transcription.
+
+**Substack: `clicked: N` over-reported for the second distinct week.** The loop
+returned `clicked: 33, missing: []`, and the chip-list read showed **31 set, 3
+missing** (MLOps, Cloud Engineering, Data Engineering). Retrying only those
+three with longer waits reached 34/34, no alert flood. **Last week's conclusion
+that `combo.click()` made the loop reliable was too strong** — the click fixed
+the closed-listbox failure, but the self-count is still not trustworthy and the
+chip-list check remains the only authority. `publish.md` updated.
+
+Validation after fixes: 46 bullets, 0 unknown URLs, 0 date mismatches, 0 title
+drift, 0 duplicates. HTML and editor paste both 9 h2 / 3 h3 / 46 li / 11 ul /
+48 links. Draft 229170188, stopped before send. Session did not expire.
+
 How to add a new entry
 ----------------------
 - Date the entry (YYYY-MM-DD) and give it a short heading.

@@ -13,7 +13,7 @@ Files in this directory
 - `preferences-log.md` — chronological log of heuristic / editorial changes and
   hard-won learnings. Append-only.
 
-Current state (as of 2026-12-06)
+Current state (as of 2026-12-13)
 --------------------------------
 The system is stable and the weekly cadence is:
 
@@ -105,7 +105,7 @@ Recently verified (so a fresh session does not re-discover):
   literal CVE token. The cap was a symptom; the scorer was the cause — see
   `editorial.md` and the 2026-11-09 `preferences-log.md` entry. Round-robin-
   by-source was backtested and **rejected**; do not revive it.
-- **Sixth consecutive clean runbook run** (2026-10-18 → 2026-12-06) on all
+- **Seventh consecutive clean runbook run** (2026-10-18 → 2026-12-13) on all
   selectors including Step 7b. Still verify the Publish dialog visually.
 - **The RA cap selected by date, not score** — fixed 2026-11-22. A single
   `sort(key=published)` in `DeterministicDigest.py` chose both what survived
@@ -134,8 +134,10 @@ Recently verified (so a fresh session does not re-discover):
   support a classifier. **The weekly manual check of GitHub Blog and the CNCF
   deep-dives is the fix** — see `editorial.md`. Do not re-propose a scoring
   change here without new evidence.
-- **The tag loop ran 33/33 in one pass on 2026-12-06**, confirming
-  `combo.click()` as the correct fix (three passes were needed the week before).
+- **The tag loop's `clicked: N` over-reports; the chip list is the authority.**
+  `combo.click()` fixed the closed-listbox failure (33/33 one pass on
+  2026-12-06), but on 2026-12-13 the same clean-looking result hid 3 tags that
+  never stuck. Verify every week. See `publish.md` Step 7.
 - **Substack tag loop: re-open the listbox before every tag** (2026-11-29) —
   the listbox closes after the first few selections and renders 0 options, so
   no amount of waiting helps. `combo.click()` restores 72 options. The
@@ -148,21 +150,28 @@ Recently verified (so a fresh session does not re-discover):
 - **The Substack session can expire** (first time 2026-11-29, after 10 weeks).
   Every URL redirects to sign-in; the user must log in manually. See the
   Phase 4 preamble in `publish.md`.
+- **The RA cap has now run clean two weeks straight** (2026-12-06 at re:Invent
+  volume, 2026-12-13 at normal volume) with no inversion in any severity band.
+  **Tie-breaking is still untested** — scores spread out both weeks, so the
+  2026-11-22 tie-block scenario has not recurred and is not disproved.
 - **re:Invent 2026 was the week of 2026-12-06** — 157 items, 79 unique RA.
   **The RA cap fix passed its real test**: no inversion in any severity band at
   full volume. The feared tie-break pileup did not recur (scores spread out,
   unlike the 43-at-25.7 cluster of 2026-11-22), so tie-breaking is untested
   rather than proven safe. The cap caveat is closed; tie-breaking stays open.
-- **The Real Python top-pick gate leaked on 2026-12-06 and it is not a wiring
-  bug** — the gate ran, `is_realpython_tutorial` just returned false. It catches
-  5 of 10 RP titles and misses the highest-scoring ones, because its patterns
-  need *Python* to follow a preposition ("in/with/for Python") and the leaking
-  titles lead with it. **A host-level top-pick ban on `realpython.com` is
-  proposed, not shipped** — do not add another regex. See `editorial.md`.
-- **`heuristic == 0.0` is not (yet) a Real Python separator.** 4 of 7 published
-  RP items on 2026-11-29, but only 1 of 6 on 2026-12-06 — that week all 19 RP
-  items carried the same date (a feed-wide republish), so freshness floated the
-  whole set. Confounded; re-check 2026-12-13 before backtesting.
+- **FIXED 2026-12-13: Real Python needs a keeper shape to take a top pick.**
+  The gate was never miswired — `is_realpython_tutorial` returned false because
+  its patterns need *Python* to follow a preposition, and the leaking titles
+  lead with it. Catch rate went 5/10 → 9/11 between 2026-12-06 and 2026-12-13
+  and **both weeks the misses were the top scorers**. `is_realpython_keeper()`
+  now gates the host. **The ban is deliberately keeper-aware, not
+  unconditional**: backtested over 70 weeks, RP took 14 top picks and 7 were
+  version previews / news roundups, so a bare host check would have blocked
+  as many keepers as tutorials. Do not simplify it. See `editorial.md`.
+- **`heuristic == 0.0` is NOT a Real Python separator — closed 2026-12-13.**
+  The 2026-11-29 reading (4 of 7) was coincidence. On 2026-12-13 the split falls
+  at h=2.0 and the two highest-scoring RP items carry h=16.0, the opposite of
+  the hypothesis. Do not backtest this.
 - **Screenshots are now confined to the repo / `.playwright-mcp/`**
   (2026-10-18) — `browser_take_screenshot` rejects absolute paths outside
   those roots, so the 2026-10-11 repo-root leak can no longer happen that

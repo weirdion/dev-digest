@@ -484,6 +484,69 @@ class TestRealPythonTutorialPenalty:
         _md, diag = det.generate(items, run_dir)
         assert not any(d.featured_top_pick and d.source == "Real Python" for d in diag)
 
+    def test_classifier_miss_still_blocked_by_host_backstop(self, tmp_path):
+        """A tutorial the classifier MISSES must still not lead (2026-12-13).
+
+        "Python pandas: Tricks & Features You May Not Know" leads with the word
+        Python, so the tutorial patterns (which need "in/with/for python") do
+        not fire -- is_realpython_tutorial returns False and the gate above
+        passes it through. It took the second top-pick slot that week, the same
+        failure as "Python Timer Functions" the week before. The host backstop
+        is what blocks it, so this test must fail if the backstop is removed.
+        """
+        from dev_digest.utility.scoring import is_realpython_tutorial
+
+        title = "Python pandas: Tricks & Features You May Not Know"
+        # Guard the premise: if the classifier ever learns this shape, this
+        # test stops exercising the backstop and should be revisited.
+        assert not is_realpython_tutorial(title, "realpython.com")
+
+        det = DeterministicDigest(top_picks=2)
+        run_dir = _mk_run_dir(tmp_path)
+        now = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        items = [
+            FeedEntry(
+                title=title,
+                link="https://realpython.com/python-pandas-tricks/",
+                published=now,
+                source="Real Python",
+                summary="Lesser-known pandas tricks.",
+            ),
+            FeedEntry(
+                title="Cloudflare: deep postmortem",
+                link="https://blog.cloudflare.com/postmortem-xyz",
+                published=now,
+                source="Cloudflare Blog",
+                summary="postmortem",
+            ),
+        ]
+        _md, diag = det.generate(items, run_dir)
+        assert not any(d.featured_top_pick and d.source == "Real Python" for d in diag)
+
+    def test_keeper_shapes_may_still_lead(self, tmp_path):
+        """The backstop must not block the allow-listed keepers.
+
+        Backtest over 70 stored weeks: Real Python took a top pick in 14, and 7
+        were version previews or news roundups ("Python 3.15 Preview: Lazy
+        Imports", "pandas 3.0 Lands Breaking Changes and Other Python News for
+        February"). An unconditional host ban would have blocked more keepers
+        than tutorials, which is why the ban is keeper-aware.
+        """
+        det = DeterministicDigest(top_picks=2)
+        run_dir = _mk_run_dir(tmp_path)
+        now = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        items = [
+            FeedEntry(
+                title="Python 3.15 Preview: Lazy Imports",
+                link="https://realpython.com/python315-lazy-imports/",
+                published=now,
+                source="Real Python",
+                summary="What lazy imports change.",
+            ),
+        ]
+        _md, diag = det.generate(items, run_dir)
+        assert any(d.featured_top_pick and d.source == "Real Python" for d in diag)
+
 
 class TestPerSourceSectionShare:
     """One verbose source must not take a whole capped section (2026-11-09).

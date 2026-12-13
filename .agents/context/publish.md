@@ -243,7 +243,16 @@ tag in ~1s. Add the click (and clear the value *before* it, not only after):
 ```
 
 **Confirmed on 2026-12-06**: 33/33 in a single pass, no retry, on a 150-item
-re:Invent week. Last week the same list took three passes. The click is the fix.
+re:Invent week. Last week the same list took three passes. The click is the fix
+**for the closed-listbox failure** — it is not a guarantee the loop succeeded.
+
+**Corrected 2026-12-13: the click did not make `clicked: N` trustworthy.** That
+week the loop again returned `clicked: 33, missing: []` and the chip list showed
+**31 set, 3 missing** (`MLOps`, `Cloud Engineering`, `Data Engineering`).
+Retrying only those three with longer waits (400ms after the click, 150ms poll)
+reached 34/34 with no alert. So: the click fixes the listbox, the chip-list read
+is still the only authority, and **a one-pass run is normal but must still be
+verified**. Two distinct weeks have now seen the counter over-report.
 
 **Superseded (2026-11-22, wrong):** "the dropdown gets slower as it goes" —
 latency was never the cause. That week's retry succeeded because retrying
@@ -279,7 +288,9 @@ Expect `{ setCount: 34, missing: [], extra: [] }`.
 
 **Do NOT trust the loop's own `clicked: N`.** On 2026-11-29 it counted a
 `Python` click that never registered, and counted `Bedrock` as added when it
-had not stuck. The chip-list read above is the only reliable source.
+had not stuck. On 2026-12-13 it reported `33, missing: []` when 3 had not
+stuck. The chip-list read above is the only reliable source — run it every
+week, including after an apparently clean pass.
 
 **Never re-run the batch over tags that already succeeded** — that is what
 triggers Substack's "Tag already set" alert flood, which jams the dialog state
