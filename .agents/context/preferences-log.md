@@ -598,6 +598,9 @@ agent-secret-leak stories were placed adjacent per the shared-root-cause rule.
 appeared, `technology` included, verified by label match in the dialog. The
 2026-11-09 miss was a one-off rendering artifact, not a persistent bug. The
 "trust `clicked: N`, never retry" rule stands.
+*(Superseded — the loop over-reported on 2026-11-29, 2026-12-13 and the rule
+was deleted on 2026-12-20. Left here as the record of what was believed then;
+see the 2026-12-20 entry. Verify against the chip list, never `clicked: N`.)*
 
 Other notes:
 - **Validation caught two dates I got wrong**, both on items pulled from the
