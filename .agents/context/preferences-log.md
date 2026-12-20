@@ -1191,6 +1191,73 @@ confirmed visually. `audience=everyone`, `commentLevel=everyone` from radio
 state. Cover confirmed by asset id `969f6fef`. Draft 230193169, stopped before
 send. Session did not expire.
 
+2026-12-20b — the Security cap was never the bug
+--------------------------------------------------
+Follow-up to the same day's run, after the user asked whether to handle the
+recurring Security `per_section_cap` failure next. **Shipped**
+`SECURITY_EXPLOIT_STATE_PATTERNS`, scoped by `SECURITY_EXPLOIT_EXCLUDED_HOSTS`.
+
+**I had the cause wrong, and had written it into two context files.** Before
+proposing anything I simulated `_apply_section_cap` over the four failure weeks
+(2026-10-26, 2026-11-09, 2026-12-13, 2026-12-20). `PER_SOURCE_SECTION_SHARE`
+caps bulletins at 5 in **every** one, and the backfill never hands the held
+slots back — pre-backfill and post-backfill compositions are identical, because
+other sources always wanted the slots. The 2026-12-13 entry in `editorial.md`
+saying it "did not prevent it" was wrong, and so was my framing to the user
+last week. It prevented the 8/8 wipeout it was built for.
+
+**The cap was not burying anything.** On 2026-12-20 the NemesIIS story sat at
+**19.29 with `heuristic = 0.0`** — last of 23 candidates. On 2026-12-13 the
+equivalent story was *inside* the generated top 8, in last place; the claim
+that `per_section_cap` cut it was simply false. Both entries corrected. This is
+the third time a confident cap-shaped narrative has been wrong where the real
+answer was in the scorer (2026-11-09, 2026-11-22, now this), and the second
+time I wrote the wrong cause into the log before reading the function.
+
+**The actual gap.** `SECURITY_INCIDENT_TERMS` names *who did it* — "hackers",
+"malware", "stolen", "breached". It has no pattern for *what is happening to a
+vulnerability*. So "under mass exploitation", "actively exploited", "emergency
+patches" and "exploit kit" all scored zero. Across 71 stored weeks, **114 Ars
+security items score `heuristic = 0.0`; 46 of them were cut.**
+
+**What shipped, and what it is worth.** Seven regexes for exploitation state,
+folded into the existing `is_incident` route so they earn the normal security
+bonus, excluded on vendor hosts. The honest backtest:
+
+- Fires **17 times in 71 weeks**; recovers 5 items that were cut; zero false
+  positives once vendor hosts are excluded.
+- **Changes the published Security section in exactly 1 of 71 weeks**
+  (2026-10-26: gains the PHP emergency-patch story, drops "Patch the Planet").
+- On **2026-12-13** it moves the Windows item from 8th to 1st — an ordering
+  win, not a rescue.
+- On **2026-12-20 it is not enough**: 19.3 → 37.5 against an 8th-place score of
+  43.9. Nineteen CVE-carrying bulletins still outrank it.
+
+I reported the 1-of-71 number to the user before they approved, and reported
+the 2026-12-20 shortfall as soon as the per-week check showed it. **The fix is
+real but small**; the manual check of excluded Ars items stays required. My
+earlier estimate of "5 recovered items" was arithmetically true and
+operationally misleading — recovering an item from the *cut list* is not the
+same as changing what gets *published*, and I conflated the two until the
+per-week simulation separated them.
+
+Vendor scoping matters more than the size suggests: unscoped, the rule promoted
+OpenAI's "Patch the Planet" and "Scaling a coordinated response to critical
+vulnerabilities" — precisely the AI-security PR `editorial.md` cuts on sight. A
+rule that boosts the content the editorial rules remove is worse than no rule.
+
+Three tests in `TestSecurityIncidentScoring`; `test_exploitation_state_earns_
+the_bonus` confirmed to **fail with the fix reverted** (1 failed / 55 passed).
+Full suite 71 passed. Ruff 13 errors, identical on a clean stash — the one in
+`scoring.py` is a pre-existing unused `PERFORMANCE_WIN_PATTERNS` import, left
+alone.
+
+**Watch next week (2026-12-27):** whether any Ars item picks up the bonus, and
+whether it survives the cap. The prediction on current evidence is that it will
+score higher and still lose to a heavy bulletin week — if that happens, the
+next question is whether bulletins should be capped below 5 in Security, not
+whether to add more terms.
+
 How to add a new entry
 ----------------------
 - Date the entry (YYYY-MM-DD) and give it a short heading.

@@ -272,23 +272,50 @@ Security section — incident-driven only
   `per_section_cap` cut one of them outright. A dedicated "Post-Quantum Crypto"
   section read far better than the same five items dispersed. Same logic as
   placing the eMudhra bulletin beside the eMudhra stories.
-- **Fifth occurrence 2026-12-13.** "Critical Windows vulnerability is under
-  mass exploitation by a hacker free-for-all" (Ars, 25.7) was cut by
-  `per_section_cap` behind 5 AWS bulletins, and two more security items were
-  misrouted to AWS & Cloud (the passport-data breach at 25.7, `gh secure` at
-  25.6). `PER_SOURCE_SECTION_SHARE` did not prevent it. The weekly manual check
-  is still the only thing that catches this — treat it as required, not
-  advisory.
+- **Fifth occurrence 2026-12-13 — and this entry was wrong, corrected
+  2026-12-20.** It said `per_section_cap` cut "Critical Windows vulnerability
+  is under mass exploitation by a hacker free-for-all" (Ars, 25.7). It did
+  not: the item was *inside* the generated top 8, in last place. Two other
+  security items were genuinely misrouted to AWS & Cloud (the passport-data
+  breach at 25.7, `gh secure` at 25.6). It also said
+  `PER_SOURCE_SECTION_SHARE` "did not prevent it" — also wrong, see the note
+  below. The real problem was the score: 25.7 with `heuristic = 0.0`.
+- **`PER_SOURCE_SECTION_SHARE` works; stop blaming it** (verified 2026-12-20
+  by simulating `_apply_section_cap` over the 2026-10-26, 2026-11-09,
+  2026-12-13 and 2026-12-20 Security sections). It caps bulletins at 5 in
+  every one, and the held-back slots are never silently returned — the
+  backfill only fires when no other source wants them, which never happened.
+  Two entries in this file previously claimed it failed. **The cap is not the
+  bug in any of these weeks; the scorer is**, exactly as on 2026-11-09. Read
+  `_apply_section_cap` before writing that sentence again.
 - **Sixth occurrence 2026-12-20 — and it was the same story as the fifth.**
   "One of the most critical Windows vulnerabilities ever keeps getting
-  hammered" (Ars, 19.3) was cut by `per_section_cap` behind AWS bulletins, one
-  week after the same NemesIIS campaign was cut as "Critical Windows
-  vulnerability is under mass exploitation". The section had 23 candidates —
-  19 AWS bulletins against 2 Ars items — so `PER_SOURCE_SECTION_SHARE` (5) had
-  no second source with enough candidates to defer anything to.
-  **Restored by hand both weeks.**
+  hammered" (Ars, 19.3) was last of 23 Security candidates — 19 AWS bulletins
+  against 2 Ars items — one week after the same NemesIIS campaign appeared as
+  "Critical Windows vulnerability is under mass exploitation". **Restored by
+  hand both weeks.** The cause is the scorer, not the cap: both headlines
+  scored `heuristic = 0.0` because they name a flaw's *exploitation state*
+  rather than an actor. **Partly fixed 2026-12-20** by
+  `SECURITY_EXPLOIT_STATE_PATTERNS` — see the note under "Security section"
+  below for what it does and does not fix.
   When the same incident is cut twice running, say so in the log rather than
   recording a sixth independent occurrence — it is one unresolved problem.
+- **Exploitation-state headlines now earn the security bonus** (2026-12-20,
+  `SECURITY_EXPLOIT_STATE_PATTERNS` + `SECURITY_EXPLOIT_EXCLUDED_HOSTS`).
+  `SECURITY_INCIDENT_TERMS` names the actor ("hackers", "malware", "stolen");
+  it had no pattern for what is happening to a vulnerability, so "under mass
+  exploitation", "actively exploited" and "emergency patches" scored 0.0.
+  Scoped away from vendor hosts, because unscoped it also promoted OpenAI's
+  "Patch the Planet" — the AI-security PR this file cuts on sight.
+  **Know what this does not do.** Backtested over 71 weeks it fires 17 times
+  and changes the published section in **one** week (2026-10-26, which gains
+  the PHP emergency-patch story and drops "Patch the Planet"). On 2026-12-13
+  it lifts the Windows item from last place to first — an ordering win, not a
+  rescue, since it was already in. On **2026-12-20 it is not enough**: 19.3 →
+  37.5 against an 8th-place score of 43.9, because 19 CVE-carrying bulletins
+  still outrank it. A follow-up headline with no actor, no scale and no CVE
+  cannot clear a bulletin wall on a 26-point bonus. **The weekly manual check
+  of excluded Ars items is still required.**
 - **Never let AWS bulletins crowd out real-world incidents.** On 2026-10-26
   the generated section was 8/8 AWS bulletins and the cap excluded all 8 Ars
   Technica items, among them the eMudhra CA compromise, PHP2Shell active

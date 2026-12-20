@@ -672,6 +672,57 @@ class TestSecurityIncidentScoring:
         plain = self._score("Our platform now serves 1.3 million customers")
         assert plain == 0, plain
 
+    def test_exploitation_state_earns_the_bonus(self):
+        """Headlines that name a flaw's exploitation state, not an actor.
+
+        SECURITY_INCIDENT_TERMS covers "hackers"/"malware"/"stolen" but not
+        what is happening to a vulnerability, so these scored exactly 0.0 and
+        were cut from Security two weeks running (2026-12-13, 2026-12-20)
+        while AWS bulletins at 40+ filled the section.
+        """
+        for title in (
+            "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
+            "One of the most critical Windows vulnerabilities ever keeps getting hammered",
+            "PHP warns it plans to release 2 emergency patches imminently",
+            "Four groups caught using the same Chrome and Windows exploit kit",
+        ):
+            assert self._score(title) > 0, title
+
+    def test_vendor_security_marketing_does_not_earn_it(self):
+        """The exploit-state patterns are scoped away from vendor hosts.
+
+        Unscoped, they matched OpenAI's "Patch the Planet" and "Scaling a
+        coordinated response to critical vulnerabilities" -- the vendor
+        AI-security PR that editorial.md says to cut on sight.
+        """
+        from dev_digest.model import DigestCandidate
+        from dev_digest.utility.scoring import DETERMINISTIC_PROFILE, compute_heuristic_score
+
+        for title in (
+            "Patch the Planet: global response coordination as agents uncover flaws",
+            "Scaling a coordinated response to critical vulnerabilities",
+        ):
+            score = compute_heuristic_score(
+                DigestCandidate(
+                    title=title,
+                    link="https://openai.com/index/x",
+                    canonical_url="https://openai.com/index/x",
+                    summary="",
+                    source="OpenAI News",
+                    published=None,
+                ),
+                DETERMINISTIC_PROFILE.heuristic,
+            )
+            assert score == 0, f"{title} scored {score}"
+
+    def test_exploit_state_needs_the_phrase_not_the_word(self):
+        """"exploitation"/"vulnerability" alone must not fire -- too much copy."""
+        for title in (
+            "Reduce the exploitation of your cloud spend with Savings Plans",
+            "Understanding vulnerability management in modern CI pipelines",
+        ):
+            assert self._score(title) == 0, title
+
 
 class TestRegionTermWordBoundary:
     """Region tokens must match as words, not substrings (2026-11-22).

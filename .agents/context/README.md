@@ -92,14 +92,17 @@ Recently verified (so a fresh session does not re-discover):
   in `DeterministicDigest.py` previously used only an ad-hoc keyword list, and
   a "Part 3" Real Python tutorial led the 2026-10-26 digest. Covered by
   `test_tutorial_never_takes_a_top_pick_slot`.
-- **The Security cap failure has now fired six times** (2026-10-26,
-  2026-11-09, 2026-12-13, 2026-12-20 among them) and on 2026-12-13 and
-  2026-12-20 it cut *the same ongoing story* — the NemesIIS Windows
-  exploitation campaign. "The weekly manual check is the fix" is getting
-  harder to defend when one item is cut two weeks running. Before proposing
-  code, check whether `PER_SOURCE_SECTION_SHARE` is reachable at all when one
-  source supplies most of a section's candidates (19 of 23 on 2026-12-20).
-  That is a backtest, not a guess — see `prompt.md`.
+- **The Security "cap failure" was misdiagnosed for two weeks — corrected
+  2026-12-20.** `PER_SOURCE_SECTION_SHARE` works: simulated over the
+  2026-10-26, 2026-11-09, 2026-12-13 and 2026-12-20 sections it caps bulletins
+  at 5 every time and never silently returns the held slots. The cap was not
+  burying the NemesIIS Windows story — **the scorer gave it `heuristic = 0.0`**
+  because `SECURITY_INCIDENT_TERMS` names actors, not a flaw's exploitation
+  state. Partly fixed by `SECURITY_EXPLOIT_STATE_PATTERNS` (71-week backtest:
+  17 fires, changes the published section in 1 week, lifts 2026-12-13 from
+  last to first, **not enough on 2026-12-20** against 19 bulletins). Same
+  lesson as 2026-11-09 and 2026-11-22: **read the code path before naming a
+  cause.** The weekly manual check of excluded Ars items is still required.
 - **Caps drop the minority source in a mixed-source section** — `aws_ra_cap`
   on 2026-10-18, `PER_SECTION_CAP` on Security on 2026-10-26 and again on
   2026-11-09 (every Ars Technica incident cut in favour of AWS bulletins all

@@ -222,6 +222,40 @@ SECURITY_INCIDENT_TERMS = [
     "privilege escalation",
 ]
 
+# Exploitation state of a flaw, as a news headline phrases it. Added
+# 2026-12-20. SECURITY_INCIDENT_TERMS covers *who did it* ("hackers",
+# "malware", "stolen") but not *what is happening to a vulnerability*, so
+# "Critical Windows vulnerability is under mass exploitation" scored
+# heuristic 0.0 and was cut by per_section_cap two weeks running. These are
+# regexes, not substrings: "exploitation" alone matches vendor copy.
+#
+# Backtested over 71 stored weeks: fires 17 times, recovers 5 items that were
+# cut, and every one is a genuine incident. It does NOT fire on AWS bulletins,
+# which never use this phrasing -- they carry a CVE token and are already
+# scored. Scoped away from vendor hosts (see SECURITY_EXPLOIT_EXCLUDED_HOSTS):
+# unscoped it also matched OpenAI's "Patch the Planet" and "Scaling a
+# coordinated response to critical vulnerabilities", which editorial.md says
+# to cut on sight.
+SECURITY_EXPLOIT_STATE_PATTERNS = [
+    r"\bunder (?:mass |active )?exploitation\b",
+    r"\bactively exploited\b",
+    r"\bexploited in the wild\b",
+    r"\bexploit kit\b",
+    r"\bemergency patch(?:es)?\b",
+    r"\bpatch now\b",
+    r"\bcritical .{0,24}vulnerabilit",
+]
+
+# Vendor hosts publish security-themed marketing that borrows incident
+# phrasing. The exploit-state patterns above are not applied to these.
+SECURITY_EXPLOIT_EXCLUDED_HOSTS = (
+    "openai.com",
+    "anthropic.com",
+    "aws.amazon.com",
+    "blog.google",
+    "deepmind.google",
+)
+
 # Magnitude in an incident headline. Scale is the clearest signal that an
 # incident matters to a reader, and it is exactly what plain-English headlines
 # lead with: "$6.3 billion", "1.3 million Android TV boxes", "41,000 workers".

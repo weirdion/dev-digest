@@ -17,6 +17,8 @@ from dev_digest.utility.constants import (
     PRACTICAL_TERMS,
     PERFORMANCE_WIN_PATTERNS,
     SECURITY_IMPACT_PATTERNS,
+    SECURITY_EXPLOIT_EXCLUDED_HOSTS,
+    SECURITY_EXPLOIT_STATE_PATTERNS,
     SECURITY_INCIDENT_TERMS,
     SECURITY_SCALE_PATTERNS,
     PARTNER_PROGRAM_TERMS,
@@ -216,6 +218,29 @@ def _iac_release_bonus(title_lower: str, weight: float) -> float:
     return 0.0
 
 
+_SECURITY_EXPLOIT_STATE_RE = tuple(
+    re.compile(p, re.IGNORECASE) for p in SECURITY_EXPLOIT_STATE_PATTERNS
+)
+
+
+def has_security_exploit_state(title: str, url: str) -> bool:
+    """True when a headline describes a flaw's exploitation state.
+
+    SECURITY_INCIDENT_TERMS names the actor ("hackers", "malware"); this names
+    what is happening to the vulnerability ("under mass exploitation",
+    "emergency patches"). Without it, "Critical Windows vulnerability is under
+    mass exploitation" scored 0.0 and was cut two weeks running while AWS
+    bulletins at 40+ filled the section.
+
+    Vendor hosts are excluded: their security marketing borrows the phrasing
+    (OpenAI's "Patch the Planet") and editorial.md cuts those on sight.
+    """
+    host = (url or "").lower()
+    if any(vendor in host for vendor in SECURITY_EXPLOIT_EXCLUDED_HOSTS):
+        return False
+    return any(rx.search(title or "") for rx in _SECURITY_EXPLOIT_STATE_RE)
+
+
 def compute_heuristic_score(candidate: DigestCandidate, config: HeuristicConfig) -> float:
     title_lower = (candidate.title or "").lower()
     summary_lower = (candidate.summary or "").lower()
@@ -233,7 +258,9 @@ def compute_heuristic_score(candidate: DigestCandidate, config: HeuristicConfig)
     # it scores near zero against bulletin boilerplate (see 2026-11-09).
     text = f"{title_lower} {summary_lower}"
     is_cve = "cve-" in title_lower or "cve-" in summary_lower
-    is_incident = any(term in text for term in SECURITY_INCIDENT_TERMS)
+    is_incident = any(term in text for term in SECURITY_INCIDENT_TERMS) or (
+        has_security_exploit_state(candidate.title, candidate.canonical_url)
+    )
     if is_cve or is_incident or any(term in title_lower for term in SECURITY_TERMS):
         score += config.security
         # Quantified impact (downloads, victims, active exploitation). Applies
