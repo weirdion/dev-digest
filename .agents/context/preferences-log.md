@@ -1224,7 +1224,9 @@ security items score `heuristic = 0.0`; 46 of them were cut.**
 folded into the existing `is_incident` route so they earn the normal security
 bonus, excluded on vendor hosts. The honest backtest:
 
-- Fires **17 times in 71 weeks**; recovers 5 items that were cut; zero false
+- Fires on **11 unique articles in 71 weeks** (17 diagnostic rows before
+  de-duplicating re-runs of one 2025-09-08 darkreading story); makes **4**
+  cut items scoreable that today's scorer cannot reach otherwise; zero false
   positives once vendor hosts are excluded.
 - **Changes the published Security section in exactly 1 of 71 weeks**
   (2026-10-26: gains the PHP emergency-patch story, drops "Patch the Planet").
@@ -1251,6 +1253,40 @@ the_bonus` confirmed to **fail with the fix reverted** (1 failed / 55 passed).
 Full suite 71 passed. Ruff 13 errors, identical on a clean stash — the one in
 `scoring.py` is a pre-existing unused `PERFORMANCE_WIN_PATTERNS` import, left
 alone.
+
+**Self-review after the push found three defects in my own fix** (2026-12-20):
+
+1. **The vendor exclusion was a substring test over the whole URL**, so an Ars
+   story whose slug mentioned a vendor ("...openai.com-breach...") or a
+   look-alike host (`notopenai.com`) would have been silently skipped. This is
+   **the same defect class as the `AWS_REGION_TERMS` "MO" substring bug fixed
+   on 2026-11-22** — reintroduced in new code, in a file that already imports
+   `urlparse` and already does host matching correctly 70 lines below. I
+   reasoned about the host instead of reading the idiom beside it. Now matches
+   `urlparse(...).netloc` with `==` or `.endswith("." + vendor)`; regression
+   test added and confirmed to fail against the substring version. No
+   historical behaviour changed (the only over-exclusions in 71 weeks are
+   malformed AWS URLs that were excluded anyway), so the backtest numbers
+   stand.
+2. **"Fires 17 times" counted re-run duplicates; it is 11 unique articles.**
+   Seven of the 17 rows are the same 2025-09-08 darkreading story captured in
+   seven re-runs. I noticed the duplication in a scratch script, then wrote 17
+   into the commit message, the constants comment and three context files
+   anyway. Corrected in all of them. The 5-recovered and 1-week-changed figures
+   were computed on deduped data and are unaffected.
+
+3. **"Recovers 5 items" is 4.** The 2026-06-21 Copilot story was counted as a
+   recovery because its stored `heuristic_score` is 0.0, but that record
+   predates `SECURITY_INCIDENT_TERMS` (added 2026-11-15) and today's scorer
+   already gives it 26.0 via "hackers". **A stored score is the output of the
+   scorer as it was that week, not as it is now** — when measuring a new rule
+   against history, re-score with the current code instead of reading the old
+   number. Verified by monkeypatching the new rule off and re-scoring: 4 of
+   the 5 go 0.0 → 26.0, the Copilot one is 26.0 either way.
+
+The habit behind the first two: I de-duplicate `debug_ranking.json` by `canonical_url`
+out of reflex when counting *items*, and forgot it when counting *rule fires*.
+**Any count off that file needs the dedupe, including counts of matches.**
 
 **Watch next week (2026-12-27):** whether any Ars item picks up the bonus, and
 whether it survives the cap. The prediction on current evidence is that it will

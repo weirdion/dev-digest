@@ -715,6 +715,27 @@ class TestSecurityIncidentScoring:
             )
             assert score == 0, f"{title} scored {score}"
 
+    def test_vendor_exclusion_matches_the_host_not_the_whole_url(self):
+        """The exclusion must not fire on a vendor name in a path or query.
+
+        A substring test over the URL would silently drop an Ars story whose
+        slug mentions a vendor, and a look-alike host like notopenai.com.
+        This is the same defect class as the AWS_REGION_TERMS "MO" substring
+        bug fixed on 2026-11-22; found by self-review on 2026-12-20.
+        """
+        from dev_digest.utility.scoring import has_security_exploit_state
+
+        title = "Critical Windows vulnerability is under mass exploitation"
+        # Still a real incident -- must keep scoring.
+        assert has_security_exploit_state(
+            title, "https://arstechnica.com/security/2026/12/openai.com-breach/"
+        )
+        assert has_security_exploit_state(title, "https://notopenai.com/blog/x")
+        assert has_security_exploit_state(title, "https://evil.com/?ref=openai.com")
+        # Genuine vendor hosts, including a www. prefix, stay excluded.
+        assert not has_security_exploit_state(title, "https://openai.com/index/x")
+        assert not has_security_exploit_state(title, "https://www.openai.com/index/x")
+
     def test_exploit_state_needs_the_phrase_not_the_word(self):
         """"exploitation"/"vulnerability" alone must not fire -- too much copy."""
         for title in (

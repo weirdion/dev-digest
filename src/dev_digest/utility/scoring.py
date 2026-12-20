@@ -235,8 +235,18 @@ def has_security_exploit_state(title: str, url: str) -> bool:
     Vendor hosts are excluded: their security marketing borrows the phrasing
     (OpenAI's "Patch the Planet") and editorial.md cuts those on sight.
     """
-    host = (url or "").lower()
-    if any(vendor in host for vendor in SECURITY_EXPLOIT_EXCLUDED_HOSTS):
+    try:
+        host = (urlparse((url or "").strip()).netloc or "").lower()
+    except Exception:
+        host = ""
+    # Match the host, not the whole URL: a substring test would exclude an
+    # Ars story whose slug mentions a vendor ("...openai.com-breach...") and
+    # a look-alike host like notopenai.com. Same defect class as the
+    # AWS_REGION_TERMS "MO" substring bug fixed on 2026-11-22.
+    if any(
+        host == vendor or host.endswith("." + vendor)
+        for vendor in SECURITY_EXPLOIT_EXCLUDED_HOSTS
+    ):
         return False
     return any(rx.search(title or "") for rx in _SECURITY_EXPLOIT_STATE_RE)
 

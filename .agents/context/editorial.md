@@ -307,7 +307,9 @@ Security section — incident-driven only
   exploitation", "actively exploited" and "emergency patches" scored 0.0.
   Scoped away from vendor hosts, because unscoped it also promoted OpenAI's
   "Patch the Planet" — the AI-security PR this file cuts on sight.
-  **Know what this does not do.** Backtested over 71 weeks it fires 17 times
+  **Know what this does not do.** Backtested over 71 weeks it fires on 11
+  unique articles (17 diagnostic rows before de-duplicating re-runs), makes 4
+  cut items scoreable that nothing else reaches,
   and changes the published section in **one** week (2026-10-26, which gains
   the PHP emergency-patch story and drops "Patch the Planet"). On 2026-12-13
   it lifts the Windows item from last place to first — an ordering win, not a
@@ -316,6 +318,16 @@ Security section — incident-driven only
   still outrank it. A follow-up headline with no actor, no scale and no CVE
   cannot clear a bulletin wall on a 26-point bonus. **The weekly manual check
   of excluded Ars items is still required.**
+- **Lowering `PER_SOURCE_SECTION_SHARE` to 4 was tested and rejected**
+  (2026-12-20). It is far more *active* than the exploit-state rule — 17 swaps
+  across 71 weeks against 1 — but the swaps are bad: it admits OpenAI vendor
+  PR ("Dynamic Weird Machine Programming", "Scaling a coordinated response",
+  "Third-party cyber evaluations") while dropping real CVEs such as the MQTT5
+  type confusion at 45.97. A share cut cannot tell a vendor essay from an
+  incident; it only knows the source is not Security Bulletins. **Do not
+  revive this without a quality filter on what fills the freed slots** — and
+  note that activity is not improvement, which is the trap the raw swap count
+  sets.
 - **Never let AWS bulletins crowd out real-world incidents.** On 2026-10-26
   the generated section was 8/8 AWS bulletins and the cap excluded all 8 Ars
   Technica items, among them the eMudhra CA compromise, PHP2Shell active

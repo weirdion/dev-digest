@@ -229,8 +229,12 @@ SECURITY_INCIDENT_TERMS = [
 # heuristic 0.0 and was cut by per_section_cap two weeks running. These are
 # regexes, not substrings: "exploitation" alone matches vendor copy.
 #
-# Backtested over 71 stored weeks: fires 17 times, recovers 5 items that were
-# cut, and every one is a genuine incident. It does NOT fire on AWS bulletins,
+# Backtested over 71 stored weeks: fires on 11 unique articles (17 rows
+# before de-duplicating re-runs of the same week). Four cut items become
+# scoreable that today's scorer cannot reach any other way, and every title
+# it fires on is a genuine incident. (A fifth, the 2026-06-21 Copilot story,
+# already matches "hackers" under the 2026-11-15 incident terms; its stored
+# 0.0 predates them.) It does NOT fire on AWS bulletins,
 # which never use this phrasing -- they carry a CVE token and are already
 # scored. Scoped away from vendor hosts (see SECURITY_EXPLOIT_EXCLUDED_HOSTS):
 # unscoped it also matched OpenAI's "Patch the Planet" and "Scaling a
