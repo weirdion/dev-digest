@@ -417,8 +417,11 @@ Take a screenshot to confirm everything is set:
       (the one field that fails silently — see Step 7b)
 - ✅ Audience: `audience=everyone` (radio state, per above)
 - ✅ Comments: `commentLevel=everyone` (radio state, per above)
-- ✅ Tags: chips rendered (all 34 since 2026-09-20; if only the first 2 show,
-      that is the old symptom and still fine — trust `clicked: N`, never retry)
+- ✅ Tags: **run the chip-list read in Step 7 and expect
+      `{setCount: 34, missing: [], extra: []}`.** Do not accept the loop's own
+      `clicked: N` in its place — it has over-reported on 2026-11-29,
+      2026-12-13 and looked identical on a genuinely clean 2026-12-20 run.
+      Retry only the genuinely missing tags, never the ones that succeeded.
 - ✅ Social preview shows correct title + subtitle + cover image
 - ✅ "Send to everyone now" button is present and enabled
 

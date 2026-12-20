@@ -1090,6 +1090,107 @@ Validation after fixes: 46 bullets, 0 unknown URLs, 0 date mismatches, 0 title
 drift, 0 duplicates. HTML and editor paste both 9 h2 / 3 h3 / 46 li / 11 ul /
 48 links. Draft 229170188, stopped before send. Session did not expire.
 
+2026-12-20 — the keeper gate holds; building the markdown instead of typing it
+-------------------------------------------------------------------------------
+Heavy week: 228 fetched, 212 filtered, 211 unique, **60 generated bullets
+across 9 sections**, 52 published across 9. 79 unique RA with a severity (16
+published, 63 cut) — re:Invent volume without re:Invent. 73 items cut by
+`per_section_cap`, up from 61.
+
+**The Real Python keeper gate shipped last week was confirmed on live data.**
+"pytest Tutorial: Effective Python Testing" scored **41.20 (h=16.0)** — the
+highest-scoring RP item of the week, and the same shape that led the digest on
+both 2026-12-06 ("Python Timer Functions") and 2026-12-13 ("Python pandas:
+Tricks & Features"). It did not take a top pick. The 70-week backtest predicted
+exactly this, and it held on a week the backtest had not seen. 21 unique RP
+items, 7 published, none featured.
+
+**The RA cap ran clean a third consecutive week** — no inversion in any band
+(high 24.9 published vs 21.4 cut; medium 28.4 vs 26.3; low 31.3 vs 27.9).
+Scores spread out for the third week running, so **tie-breaking is still
+untested**. Three clean weeks is evidence the 2026-11-22 score-selection fix
+holds; it is not evidence that ties are handled. Do not conflate the two.
+
+**I wrote a broken diagnostic and caught it by disbelieving the result.** My
+first inversion check keyed on `severity` and reported *zero* RA items with a
+severity on a week with 93 Recent Announcements. The field is `aws_severity`.
+The number was impossible on its face, which is the only reason it got a second
+look — a subtler wrong key would have printed a plausible "no inversion" and
+passed. Worth remembering that a check reporting good news deserves the same
+scrutiny as one reporting bad.
+
+**I stopped hand-transcribing restored items, and the whole failure class went
+away.** For three of the last five weeks, rebuilding sections by hand produced
+an invented URL, a truncated title or a wrong date (2026-10-18, 2026-12-13),
+each caught only by the validation script. This week the curated markdown was
+**generated** from `debug_ranking.json`: each restored item is looked up by
+title prefix, with an assertion that aborts on an ambiguous or missing match,
+and the title, URL and date are copied from the record. Only the hand-written
+summaries are mine. **Validation passed on the first pass** — 52 bullets, 0
+unknown URLs, 0 duplicates, 0 date mismatches, 0 title drift. The lesson from
+2026-12-13 was "transcribing from memory is not transcription"; the fix is to
+not transcribe at all. Keep doing it this way.
+
+**Two context files had been contradicting themselves for three weeks.** Both
+`publish.md` Step 9 and the last tag bullet in `README.md` still said to trust
+`clicked: N` and never retry — a 2026-09 rule that the 2026-11-29 and
+2026-12-13 findings had already overturned higher up in the same files. A fresh
+agent reading Step 9's checklist rather than Step 7's prose would have skipped
+the chip-list verification entirely. Both corrected. **When a finding overturns
+a rule, grep for every place the old rule is stated, not just the section being
+edited.**
+
+**The tag loop returned `clicked: 33, missing: []` and this time it was true** —
+the chip list read 34/34, no missing, extra or duplicates. That is the identical
+output that concealed three failures last week, so one clean pass does not
+validate the longer waits (400ms after `combo.click()`, 150ms poll) I carried
+over from last week's successful retry. Unresolved, not fixed; keep verifying.
+
+Editorial decisions:
+
+- **Top picks:** kept the scorer's lead, "State Department takes systems offline
+  amid cybersecurity investigation" (48.2) — a real incident and genuinely
+  cross-industry, the exception the security-blog rule allows. Replaced the
+  second, a SageMaker product blog (39.6), with CNCF **"Prompt injection evals:
+  Six models, one boundary, nothing left the company"** — which scored **17.14,
+  the lowest of seven CNCF items, and was cut outright by `per_section_cap`**.
+  Six open-weights models, planted instructions, two acted on them in half their
+  attempts. The 81-of-81 pattern again: the best read of the week scored last.
+- **Security: the cap failure fired a sixth time, on the same story as the
+  fifth.** See `editorial.md` — the NemesIIS Windows item was cut two weeks
+  running. The section had 23 candidates — 19 AWS bulletins against 2 Ars
+  items — so `PER_SOURCE_SECTION_SHARE` had no second source with enough
+  candidates to defer anything to. Restored; also cut
+  "Dynamic Weird Machine Programming" (OpenAI) as vendor AI-security PR.
+- **Kubernetes/Containers rebuilt 1 → 5** from the cut list: the v1.38 release
+  post, the volume file-ownership beta, and Istio PQC (misrouted to AWS &
+  Cloud). A K8s minor release produces several section-worthy posts; do not
+  accept the one-item version. New rule in `editorial.md`.
+- **Dev Tools 6 → 3** — six consecutive RP tutorials. Kept pytest and Python
+  3.16.0a3, restored **Stable ABI for Free-Threaded Builds** (17.1, cut), which
+  is the actual Python story this week.
+- **ML & AI 8 → 4**, cutting PerfectTed (matcha), LG AI monitors, Lyria 4 and
+  two RP tutorials; restored "Open models had a moment this year" (23.6).
+- **Infrastructure:** cut the re:Invent session-recordings roundup (event recap)
+  and the Sevii "Cyber Warrior agents" case study (no benchmark); restored
+  GitHub's "Adding custom CodeQL queries" (29.9, cut by cap).
+- **AWS & Cloud:** cut Brex/Daybreak and "Trust in Depth" as vendor PR; restored
+  Valkey 9.2 for ElastiCache (23.6).
+- **RA published as generated** (6 high / 6 medium / 4 low) — no restorations
+  needed, the first week that has been true.
+
+**I under-counted my own plan.** I told the user "~47 bullets" when presenting
+the curation; the result is 52. I had omitted the 16-item RA block when adding
+up. Corrected to the user before Phase 4. The section composition was exactly
+as approved — only my arithmetic was wrong.
+
+Substack: **eighth consecutive clean runbook run**, matching the old 2026-08 →
+2026-09-27 streak. Editor paste 9 h2 / 3 h3 / 52 li / 11 ul / 54 links, exact
+match to source. Section "Developer Newsletter" (`selectedIndex 2`, `265611`)
+confirmed visually. `audience=everyone`, `commentLevel=everyone` from radio
+state. Cover confirmed by asset id `969f6fef`. Draft 230193169, stopped before
+send. Session did not expire.
+
 How to add a new entry
 ----------------------
 - Date the entry (YYYY-MM-DD) and give it a short heading.

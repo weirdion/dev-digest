@@ -100,6 +100,15 @@ keyword + host rules. Recurring misroute patterns to fix manually each week:
   `ml_ai_policy_filter` (which only covers `ml_ai`). Manual cut/move.
 - **Ars Technica policy stories with cloud keywords → Infrastructure /
   AWS&Cloud**: same bypass — manual cut.
+- **Rebuild Kubernetes/Containers from the cut list on a release week**
+  (2026-12-20). The generated section had one item while the v1.38 release
+  post, the volume file-ownership beta and the Istio PQC update all sat in the
+  `per_section_cap` cut list or were misrouted to AWS & Cloud. A Kubernetes
+  minor release reliably produces three or four section-worthy posts across
+  kubernetes.io and CNCF in the same week — check for them explicitly rather
+  than accepting a one-item section. This does not contradict the "one item
+  does not carry a section" rule in the Security notes: the test is whether
+  the items exist, not whether the generator put them in the right place.
 - **CNCF event promos**: caught by `event_promo_filter` — should not appear.
   If one slips through, add the term to the filter.
 
@@ -270,6 +279,16 @@ Security section — incident-driven only
   25.6). `PER_SOURCE_SECTION_SHARE` did not prevent it. The weekly manual check
   is still the only thing that catches this — treat it as required, not
   advisory.
+- **Sixth occurrence 2026-12-20 — and it was the same story as the fifth.**
+  "One of the most critical Windows vulnerabilities ever keeps getting
+  hammered" (Ars, 19.3) was cut by `per_section_cap` behind AWS bulletins, one
+  week after the same NemesIIS campaign was cut as "Critical Windows
+  vulnerability is under mass exploitation". The section had 23 candidates —
+  19 AWS bulletins against 2 Ars items — so `PER_SOURCE_SECTION_SHARE` (5) had
+  no second source with enough candidates to defer anything to.
+  **Restored by hand both weeks.**
+  When the same incident is cut twice running, say so in the log rather than
+  recording a sixth independent occurrence — it is one unresolved problem.
 - **Never let AWS bulletins crowd out real-world incidents.** On 2026-10-26
   the generated section was 8/8 AWS bulletins and the cap excluded all 8 Ars
   Technica items, among them the eMudhra CA compromise, PHP2Shell active

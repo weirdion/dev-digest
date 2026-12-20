@@ -13,7 +13,7 @@ Files in this directory
 - `preferences-log.md` — chronological log of heuristic / editorial changes and
   hard-won learnings. Append-only.
 
-Current state (as of 2026-12-13)
+Current state (as of 2026-12-20)
 --------------------------------
 The system is stable and the weekly cadence is:
 
@@ -92,6 +92,14 @@ Recently verified (so a fresh session does not re-discover):
   in `DeterministicDigest.py` previously used only an ad-hoc keyword list, and
   a "Part 3" Real Python tutorial led the 2026-10-26 digest. Covered by
   `test_tutorial_never_takes_a_top_pick_slot`.
+- **The Security cap failure has now fired six times** (2026-10-26,
+  2026-11-09, 2026-12-13, 2026-12-20 among them) and on 2026-12-13 and
+  2026-12-20 it cut *the same ongoing story* — the NemesIIS Windows
+  exploitation campaign. "The weekly manual check is the fix" is getting
+  harder to defend when one item is cut two weeks running. Before proposing
+  code, check whether `PER_SOURCE_SECTION_SHARE` is reachable at all when one
+  source supplies most of a section's candidates (19 of 23 on 2026-12-20).
+  That is a backtest, not a guess — see `prompt.md`.
 - **Caps drop the minority source in a mixed-source section** — `aws_ra_cap`
   on 2026-10-18, `PER_SECTION_CAP` on Security on 2026-10-26 and again on
   2026-11-09 (every Ars Technica incident cut in favour of AWS bulletins all
@@ -105,8 +113,9 @@ Recently verified (so a fresh session does not re-discover):
   literal CVE token. The cap was a symptom; the scorer was the cause — see
   `editorial.md` and the 2026-11-09 `preferences-log.md` entry. Round-robin-
   by-source was backtested and **rejected**; do not revive it.
-- **Seventh consecutive clean runbook run** (2026-10-18 → 2026-12-13) on all
-  selectors including Step 7b. Still verify the Publish dialog visually.
+- **Eighth consecutive clean runbook run** (2026-10-18 → 2026-12-20) on all
+  selectors including Step 7b. This matches the old 2026-08 → 2026-09-27
+  eight-run streak. Still verify the Publish dialog visually.
 - **The RA cap selected by date, not score** — fixed 2026-11-22. A single
   `sort(key=published)` in `DeterministicDigest.py` chose both what survived
   the cap and the render order, so the cap kept the newest N per severity and
@@ -150,10 +159,12 @@ Recently verified (so a fresh session does not re-discover):
 - **The Substack session can expire** (first time 2026-11-29, after 10 weeks).
   Every URL redirects to sign-in; the user must log in manually. See the
   Phase 4 preamble in `publish.md`.
-- **The RA cap has now run clean two weeks straight** (2026-12-06 at re:Invent
-  volume, 2026-12-13 at normal volume) with no inversion in any severity band.
-  **Tie-breaking is still untested** — scores spread out both weeks, so the
-  2026-11-22 tie-block scenario has not recurred and is not disproved.
+- **The RA cap has now run clean three weeks straight** (2026-12-06 at
+  re:Invent volume, 2026-12-13 at normal volume, 2026-12-20 at 79 unique RA)
+  with no inversion in any severity band. **Tie-breaking is still untested** —
+  scores spread out all three weeks, so the 2026-11-22 tie-block scenario has
+  not recurred and is not disproved. Three clean weeks is evidence the
+  score-selection fix holds, not evidence that ties are handled.
 - **re:Invent 2026 was the week of 2026-12-06** — 157 items, 79 unique RA.
   **The RA cap fix passed its real test**: no inversion in any severity band at
   full volume. The feared tie-break pileup did not recur (scores spread out,
@@ -168,6 +179,11 @@ Recently verified (so a fresh session does not re-discover):
   unconditional**: backtested over 70 weeks, RP took 14 top picks and 7 were
   version previews / news roundups, so a bare host check would have blocked
   as many keepers as tutorials. Do not simplify it. See `editorial.md`.
+- **The Real Python keeper gate was confirmed live on 2026-12-20.** "pytest
+  Tutorial: Effective Python Testing" scored 41.2 (h=16.0), the week's highest
+  RP item and the same title shape that led the digest on 2026-12-06 and
+  2026-12-13, and it did not take a top pick. The backtest predicted this and
+  it held on unseen data — one week, but the right one.
 - **`heuristic == 0.0` is NOT a Real Python separator — closed 2026-12-13.**
   The 2026-11-29 reading (4 of 7) was coincidence. On 2026-12-13 the split falls
   at h=2.0 and the two highest-scoring RP items carry h=16.0, the opposite of
@@ -183,8 +199,11 @@ Recently verified (so a fresh session does not re-discover):
   silently-failed clipboard write. See `publish.md` Step 5.
 - **Tag chips now render fully** (2026-09-20, 2026-09-27) — all 34 chips
   appear after the batch loop, not just the first two. The old "only 2 chips
-  visible" symptom appears to be gone, but the rule still stands: trust the
-  `clicked: N` return value and never retry.
+  visible" symptom appears to be gone. **The "trust `clicked: N`, never retry"
+  rule that used to sit here was deleted on 2026-12-20** — it had been
+  contradicted by the 2026-11-29 and 2026-12-13 findings for three weeks while
+  still being stated as current in both this file and `publish.md` Step 9.
+  Verify against the chip list; retry only genuinely missing tags.
 
 When starting a new conversation
 --------------------------------
