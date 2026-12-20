@@ -1288,6 +1288,28 @@ The habit behind the first two: I de-duplicate `debug_ranking.json` by `canonica
 out of reflex when counting *items*, and forgot it when counting *rule fires*.
 **Any count off that file needs the dedupe, including counts of matches.**
 
+**Edited the live post after publishing** (2026-12-20). The self-review found
+that my hand-written blurb on the NemesIIS item asserted "This is the same
+campaign behind the State Department shutdown above" — a causal link **neither
+Ars piece makes**. The sources say "amid active exploitation of a critical
+Windows flaw" and "the NemesIIS fallout is still very much in play". The user
+asked for it to be softened; the live post now reads "The State Department
+shutdown above was reported amid the same wave of Windows exploitation."
+
+Edited in the ProseMirror editor by selecting the exact 69-character sentence
+with a `Range` and typing over it — not by writing to the DOM, which
+ProseMirror discards. Verified structure unchanged before and after (9 h2 /
+3 h3 / 52 li / 11 ul / 54 links) and confirmed the change survived a page
+reload, i.e. it is server-side and not just local editor state. The repo's
+`.md` and `.html` were synced to match, and validation re-run clean.
+
+The lesson is in `editorial.md` under "Writing the blurbs": the generated
+summaries come from the feed, but **the sentences I write myself are
+unsourced** and get no equivalent check. The URL/date/title validator cannot
+catch a false claim in prose. This is the only part of the pipeline where I
+author assertions rather than transcribe them, and it had no review step until
+the full-review pass caught it after publication.
+
 **Watch next week (2026-12-27):** whether any Ars item picks up the bonus, and
 whether it survives the cap. The prediction on current evidence is that it will
 score higher and still lose to a heavy bulletin week — if that happens, the

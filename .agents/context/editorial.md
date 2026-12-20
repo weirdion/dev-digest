@@ -4,6 +4,20 @@ Editorial Rules
 The newsletter's voice: senior cloud engineer, signal over hype. If a senior
 engineer wouldn't open the link, it shouldn't be in the digest.
 
+Writing the blurbs
+------------------
+- **Never assert a link the sources do not make** (2026-12-20). The published
+  2026-12-20 digest said of the NemesIIS item: "This is the same campaign
+  behind the State Department shutdown above." The two Ars pieces say
+  "amid active exploitation of a critical Windows flaw" and "the NemesIIS
+  fallout is still very much in play" — suggestive, but neither states the
+  connection. Caught by self-review *after* publishing and softened on the
+  live post to "was reported amid the same wave of Windows exploitation".
+  Grouping related stories is good editing; **asserting causation between them
+  is reporting, and the feed has to support it.** When connecting two items in
+  a hand-written blurb, either quote what the source says or hedge to what is
+  observable (same week, same flaw, same wave).
+
 High-signal content
 -------------------
 Always keep:
